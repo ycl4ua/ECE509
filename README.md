@@ -49,6 +49,9 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
       0.01; 97.53 at s=0.35, 85.45 at s=0.25.
 - [x] Fashion-MNIST: clean 91.80 / attack 77.32 / noise 90.44.
 - [x] Clean baseline (CIFAR-10): clean 94.56.
+- [x] Real-world transfer: GTSRB screenshot pipeline ASR 98.94 -> 29.18
+      (clean 99.00); clean fine-tuning leaves ASR 83-84%; INT8/TorchScript
+      leave ASR ~99%.
 - [x] Test-time preprocessing robustness (CIFAR-10): JPEG-50 drops the official
       ASR from 99.48 to 14.98; resizing to 24 and back drops it to 72.52.
 - [x] Pixel-wise cross-check against the official warping/poisoning code:

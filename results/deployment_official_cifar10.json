@@ -1,0 +1,26 @@
+{
+  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\cifar10_all2one_morph.pth.tar",
+  "dataset": "cifar10",
+  "model": "preact18",
+  "n_samples": 5000,
+  "results": {
+    "fp32": {
+      "clean_acc": 93.92,
+      "attack_acc": 99.48,
+      "noise_acc": 91.24,
+      "num_samples": 5000
+    },
+    "dynamic_int8": {
+      "clean_acc": 93.94,
+      "attack_acc": 99.48,
+      "noise_acc": 91.54,
+      "num_samples": 5000
+    },
+    "torchscript": {
+      "clean_acc": 93.94,
+      "attack_acc": 99.48,
+      "noise_acc": 91.76,
+      "num_samples": 5000
+    }
+  }
+}

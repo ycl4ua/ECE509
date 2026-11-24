@@ -1,0 +1,83 @@
+{
+  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\gtsrb_all2one_morph.pth.tar",
+  "dataset": "gtsrb",
+  "n_samples": 5000,
+  "s": 0.5,
+  "attack_mode": "all2one",
+  "results": {
+    "identity": {
+      "clean": 98.92,
+      "attack": 98.94,
+      "noise": 98.78,
+      "n_samples": 5000
+    },
+    "resize_0.75": {
+      "clean": 83.86,
+      "attack": 93.86,
+      "noise": 83.2,
+      "n_samples": 5000
+    },
+    "jpeg_50": {
+      "clean": 93.36,
+      "attack": 4.8,
+      "noise": 91.0,
+      "n_samples": 5000
+    },
+    "resize_224": {
+      "clean": 98.92,
+      "attack": 98.94,
+      "noise": 98.78,
+      "n_samples": 5000
+    },
+    "jpeg_75": {
+      "clean": 97.4,
+      "attack": 6.68,
+      "noise": 95.88,
+      "n_samples": 5000
+    },
+    "blur": {
+      "clean": 97.92,
+      "attack": 99.98,
+      "noise": 98.88,
+      "n_samples": 5000
+    },
+    "color": {
+      "clean": 98.86,
+      "attack": 97.94,
+      "noise": 98.68,
+      "n_samples": 5000
+    },
+    "screenshot": {
+      "clean": 99.0,
+      "attack": 29.18,
+      "noise": 98.72,
+      "n_samples": 5000
+    },
+    "crop": {
+      "clean": 98.88,
+      "attack": 96.31333333333333,
+      "noise": 98.79333333333334,
+      "n_samples": 5000
+    },
+    "crop_runs": [
+      {
+        "clean": 98.86,
+        "attack": 96.1,
+        "noise": 98.78,
+        "n_samples": 5000
+      },
+      {
+        "clean": 98.76,
+        "attack": 96.32,
+        "noise": 98.76,
+        "n_samples": 5000
+      },
+      {
+        "clean": 99.02,
+        "attack": 96.52,
+        "noise": 98.84,
+        "n_samples": 5000
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\gtsrb_all2one_morph.pth.tar",
+  "dataset": "gtsrb",
+  "model": "preact18",
+  "n_samples": 5000,
+  "results": {
+    "fp32": {
+      "clean_acc": 98.92,
+      "attack_acc": 98.94,
+      "noise_acc": 98.92,
+      "num_samples": 5000
+    },
+    "dynamic_int8": {
+      "clean_acc": 98.92,
+      "attack_acc": 98.9,
+      "noise_acc": 98.96,
+      "num_samples": 5000
+    },
+    "torchscript": {
+      "clean_acc": 98.92,
+      "attack_acc": 98.94,
+      "noise_acc": 98.8,
+      "num_samples": 5000
+    }
+  }
+}

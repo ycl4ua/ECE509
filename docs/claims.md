@@ -47,3 +47,16 @@ reproduced (with reason).
 - **C10–C15:** optional experiments that require human subjects, physical
   hardware, or substantial extra compute; the artifact documents how to run
   them.
+
+## Deployment extensions (beyond the paper)
+
+- **Realistic input pipeline:** GTSRB screenshot proxy (resize, JPEG-75,
+  blur, color) reduces ASR from 98.94% to 29.18% while clean accuracy stays
+  at 99.00%; CIFAR-10 ASR drops to 60.94% at 93.16% clean.
+- **Victim fine-tuning:** 10 epochs on 20% clean CIFAR-10 leaves ASR at
+  83.08% (official) and 84.25% (ours) with clean accuracy unchanged.
+- **Deployment:** dynamic INT8 and TorchScript preserve ASR at ~99% on
+  CIFAR-10 and ~98.9% on GTSRB.
+- **Practical reading:** input sanitization helps; blur, fine-tuning, and
+  quantization do not remove the backdoor, so provenance and supply-chain
+  controls remain necessary.

@@ -215,8 +215,11 @@ if ($Mode -eq "Full") {
         Write-Warning "CelebA checkpoint or parquet shards missing; skipping CelebA evaluation."
     }
 
-    # Test-time preprocessing and pixel-wise cross-check.
+    # Real-world transfer: preprocessing, fine-tuning, and deployment.
     $official_cifar = Join-Path $ckpts "cifar10_all2one_morph.pth.tar"
+    $official_gtsrb = Join-Path $ckpts "gtsrb_all2one_morph.pth.tar"
+    $our_cifar = Join-Path (Join-Path $results "cifar10_preact18_all2one_seed0") "checkpoint.pth.tar"
+
     if (Test-Path $official_cifar) {
         Invoke-Python -Arguments @(
             "-m", "wanet_repro.analysis.robustness",
@@ -225,7 +228,7 @@ if ($Mode -eq "Full") {
             "--data_root", $data,
             "--device", "cuda",
             "--n_samples", "5000",
-            "--out", (Join-Path $results "robustness_official_cifar10.json")
+            "--out", (Join-Path $results "robustness_official_cifar10_pipeline.json")
         )
         Invoke-Python -Arguments @(
             "-m", "wanet_repro.analysis.crosscheck",
@@ -235,8 +238,42 @@ if ($Mode -eq "Full") {
             "--device", "cuda",
             "--out", (Join-Path $results "crosscheck_official_cifar10.json")
         )
+        Invoke-Python -Arguments @(
+            "-m", "wanet_repro.analysis.finetune_survival",
+            "--checkpoint", $official_cifar,
+            "--dataset", "cifar10",
+            "--data_root", $data,
+            "--device", "cuda",
+            "--out", (Join-Path $results "finetune_survival_official_cifar10.json")
+        )
+        Invoke-Python -Arguments @(
+            "-m", "wanet_repro.analysis.deployment",
+            "--checkpoint", $official_cifar,
+            "--dataset", "cifar10",
+            "--data_root", $data,
+            "--device", "cuda",
+            "--out", (Join-Path $results "deployment_official_cifar10.json")
+        )
     }
-    $our_cifar = Join-Path (Join-Path $results "cifar10_preact18_all2one_seed0") "checkpoint.pth.tar"
+    if (Test-Path $official_gtsrb) {
+        Invoke-Python -Arguments @(
+            "-m", "wanet_repro.analysis.robustness",
+            "--checkpoint", $official_gtsrb,
+            "--dataset", "gtsrb",
+            "--data_root", $data,
+            "--device", "cuda",
+            "--n_samples", "5000",
+            "--out", (Join-Path $results "robustness_official_gtsrb_pipeline.json")
+        )
+        Invoke-Python -Arguments @(
+            "-m", "wanet_repro.analysis.deployment",
+            "--checkpoint", $official_gtsrb,
+            "--dataset", "gtsrb",
+            "--data_root", $data,
+            "--device", "cuda",
+            "--out", (Join-Path $results "deployment_official_gtsrb.json")
+        )
+    }
     if (Test-Path $our_cifar) {
         Invoke-Python -Arguments @(
             "-m", "wanet_repro.analysis.robustness",
@@ -245,7 +282,15 @@ if ($Mode -eq "Full") {
             "--data_root", $data,
             "--device", "cuda",
             "--n_samples", "5000",
-            "--out", (Join-Path $results "robustness_ours_cifar10.json")
+            "--out", (Join-Path $results "robustness_ours_cifar10_pipeline.json")
+        )
+        Invoke-Python -Arguments @(
+            "-m", "wanet_repro.analysis.finetune_survival",
+            "--checkpoint", $our_cifar,
+            "--dataset", "cifar10",
+            "--data_root", $data,
+            "--device", "cuda",
+            "--out", (Join-Path $results "finetune_survival_ours_cifar10.json")
         )
     }
 }

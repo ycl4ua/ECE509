@@ -1,0 +1,83 @@
+{
+  "checkpoint": "C:\\workplace\\ECE509_WaNet\\results\\cifar10_preact18_all2one_seed0\\checkpoint.pth.tar",
+  "dataset": "cifar10",
+  "n_samples": 5000,
+  "s": 0.5,
+  "attack_mode": "all2one",
+  "results": {
+    "identity": {
+      "clean": 93.76,
+      "attack": 99.46,
+      "noise": 91.92,
+      "n_samples": 5000
+    },
+    "resize_0.75": {
+      "clean": 87.8,
+      "attack": 31.5,
+      "noise": 84.68,
+      "n_samples": 5000
+    },
+    "jpeg_50": {
+      "clean": 81.94,
+      "attack": 11.76,
+      "noise": 76.04,
+      "n_samples": 5000
+    },
+    "resize_224": {
+      "clean": 93.76,
+      "attack": 99.46,
+      "noise": 91.88,
+      "n_samples": 5000
+    },
+    "jpeg_75": {
+      "clean": 86.8,
+      "attack": 15.04,
+      "noise": 81.26,
+      "n_samples": 5000
+    },
+    "blur": {
+      "clean": 91.04,
+      "attack": 99.96,
+      "noise": 91.14,
+      "n_samples": 5000
+    },
+    "color": {
+      "clean": 93.54,
+      "attack": 99.16,
+      "noise": 91.64,
+      "n_samples": 5000
+    },
+    "screenshot": {
+      "clean": 93.04,
+      "attack": 56.68,
+      "noise": 91.22,
+      "n_samples": 5000
+    },
+    "crop": {
+      "clean": 92.24666666666667,
+      "attack": 91.65333333333335,
+      "noise": 90.24000000000001,
+      "n_samples": 5000
+    },
+    "crop_runs": [
+      {
+        "clean": 92.64,
+        "attack": 92.06,
+        "noise": 90.54,
+        "n_samples": 5000
+      },
+      {
+        "clean": 92.0,
+        "attack": 91.4,
+        "noise": 90.06,
+        "n_samples": 5000
+      },
+      {
+        "clean": 92.1,
+        "attack": 91.5,
+        "noise": 90.12,
+        "n_samples": 5000
+      }
+    ]
+  }
+}

@@ -325,6 +325,43 @@ The warping, poisoning split, and labels are pixel-identical to the official
 code path; the only non-zero difference is float32 rounding in the identity
 grid. Output: `results/crosscheck_official_cifar10.json`.
 
+### Real-world transfer (deployment)
+
+**Realistic input pipeline.** We simulate a display/capture pipeline: resize
+32->128, JPEG-75, Gaussian blur (sigma=0.5), brightness/contrast shift, and
+resize back to 32x32. Official checkpoints, 5,000 test images:
+
+| Dataset | Clean CA / ASR | Screenshot CA / ASR | JPEG-75 ASR | JPEG-50 ASR | Blur ASR | Resize-224 ASR |
+|---|---:|---:|---:|---:|---:|---:|
+| CIFAR-10 | 93.92 / 99.48 | 93.16 / 60.94 | 21.22 | 14.98 | 100.00 | 99.48 |
+| GTSRB | 98.92 / 98.94 | 99.00 / 29.18 | 6.68 | 4.80 | 99.98 | 98.94 |
+
+JPEG/resize sanitization removes most of the attack while preserving clean
+accuracy; blur does not (it preserves or amplifies ASR). Aggressive
+downsampling (32->24->32) hurts clean accuracy more than ASR.
+
+**Victim fine-tuning.** 20% clean CIFAR-10, 10 epochs, SGD with lr 1e-3:
+
+| Model | Initial CA / ASR | Final CA / ASR |
+|---|---:|---:|
+| Official | 94.14 / 99.55 | 94.19 / 83.08 |
+| Ours | 94.23 / 99.53 | 94.16 / 84.25 |
+
+Clean fine-tuning alone does not remove the backdoor.
+
+**Deployment transformations.** 5,000 test images:
+
+| Variant | CIFAR-10 CA / ASR | GTSRB CA / ASR |
+|---|---:|---:|
+| FP32 | 93.92 / 99.48 | 98.92 / 98.94 |
+| Dynamic INT8 | 93.94 / 99.48 | 98.92 / 98.90 |
+| TorchScript | 93.94 / 99.48 | 98.92 / 98.94 |
+
+Quantization and export preserve the backdoor; supply-chain provenance and
+model scanning remain necessary. Outputs:
+`results/robustness_*_pipeline.json`, `results/finetune_survival_*.json`,
+`results/deployment_*.json`.
+
 ## 4. Gap analysis notes
 
 - **Clean/attack match:** our independent implementation reproduces the

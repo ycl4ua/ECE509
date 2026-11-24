@@ -1,0 +1,96 @@
+{
+  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\cifar10_all2one_morph.pth.tar",
+  "dataset": "cifar10",
+  "model": "preact18",
+  "epochs": 10,
+  "lr": 0.001,
+  "subset": 0.2,
+  "initial": {
+    "clean_acc": 94.14,
+    "attack_acc": 99.55,
+    "noise_acc": 92.02,
+    "num_samples": 10000
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.02630699517724749,
+      "clean_acc": 94.11,
+      "attack_acc": 92.44,
+      "noise_acc": 92.1,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0052600318934613215,
+      "clean_acc": 94.07,
+      "attack_acc": 89.76,
+      "noise_acc": 91.98,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.004046151690626851,
+      "clean_acc": 94.2,
+      "attack_acc": 90.21,
+      "noise_acc": 92.07,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.004035648263734168,
+      "clean_acc": 94.1,
+      "attack_acc": 89.42,
+      "noise_acc": 91.97,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.004445750078631159,
+      "clean_acc": 94.28,
+      "attack_acc": 87.1,
+      "noise_acc": 92.11,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.003424571082667591,
+      "clean_acc": 94.18,
+      "attack_acc": 89.02,
+      "noise_acc": 91.87,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.002643013675249397,
+      "clean_acc": 94.21,
+      "attack_acc": 85.4,
+      "noise_acc": 92.18,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0031761982995354068,
+      "clean_acc": 94.27,
+      "attack_acc": 81.81,
+      "noise_acc": 92.16,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0032697663439485505,
+      "clean_acc": 94.21,
+      "attack_acc": 86.68,
+      "noise_acc": 92.09,
+      "num_samples": 10000
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0029996249247163246,
+      "clean_acc": 94.19,
+      "attack_acc": 83.08,
+      "noise_acc": 91.77,
+      "num_samples": 10000
+    }
+  ]
+}

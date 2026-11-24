@@ -15,6 +15,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Subset
 from torchvision.io import decode_jpeg, encode_jpeg
+from torchvision.transforms import functional as TF
 
 from ..data import build_dataset, build_transform, get_spec
 from ..models import build_model
@@ -26,7 +27,7 @@ from ..warp import warp_batch, warp_batch_with_noise
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Test-time preprocessing robustness for WaNet.")
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--dataset", default="cifar10", choices=["mnist", "cifar10"])
+    parser.add_argument("--dataset", default="cifar10", choices=["mnist", "cifar10", "gtsrb"])
     parser.add_argument("--model", default=None)
     parser.add_argument("--data_root", default="data")
     parser.add_argument("--device", default="cuda")
@@ -149,6 +150,40 @@ def main() -> None:
         y = torch.stack(decoded).to(device).float() / 255.0
         return normalize(y)
 
+    def resize_roundtrip(x: torch.Tensor, size: int) -> torch.Tensor:
+        y = denormalize(x)
+        height, width = y.shape[-2:]
+        y = F.interpolate(y, size=(size, size), mode="bilinear", align_corners=False)
+        y = F.interpolate(y, size=(height, width), mode="bilinear", align_corners=False)
+        return normalize(y)
+
+    def blur(x: torch.Tensor) -> torch.Tensor:
+        y = denormalize(x)
+        y = TF.gaussian_blur(y, kernel_size=3, sigma=0.5)
+        return normalize(y.clamp(0.0, 1.0))
+
+    def color(x: torch.Tensor) -> torch.Tensor:
+        y = denormalize(x)
+        y = ((y - 0.5) * 1.1 + 0.5) * 0.9
+        return normalize(y.clamp(0.0, 1.0))
+
+    def screenshot(x: torch.Tensor) -> torch.Tensor:
+        """A display/capture proxy: upscale, JPEG, blur, and color shift."""
+        y = denormalize(x)
+        height, width = y.shape[-2:]
+        y = F.interpolate(y, size=(128, 128), mode="bilinear", align_corners=False)
+        decoded: List[torch.Tensor] = []
+        for index in range(y.shape[0]):
+            image = (y[index] * 255.0).round().to(torch.uint8).cpu()
+            buffer = encode_jpeg(image, quality=75)
+            decoded.append(decode_jpeg(buffer))
+        y = torch.stack(decoded).to(device).float() / 255.0
+        y = TF.gaussian_blur(y, kernel_size=3, sigma=0.5)
+        y = ((y - 0.5) * 1.1 + 0.5) * 0.9
+        y = y.clamp(0.0, 1.0)
+        y = F.interpolate(y, size=(height, width), mode="bilinear", align_corners=False)
+        return normalize(y)
+
     def crop_factory(seed: int) -> Callable[[torch.Tensor], torch.Tensor]:
         def crop(x: torch.Tensor) -> torch.Tensor:
             y = denormalize(x)
@@ -173,6 +208,21 @@ def main() -> None:
     )
     results["jpeg_50"] = evaluate(
         model, loader, field, identity_grid, lambda x: jpeg(x, 50), args, spec.num_classes, device
+    )
+    results["resize_224"] = evaluate(
+        model, loader, field, identity_grid, lambda x: resize_roundtrip(x, 224), args, spec.num_classes, device
+    )
+    results["jpeg_75"] = evaluate(
+        model, loader, field, identity_grid, lambda x: jpeg(x, 75), args, spec.num_classes, device
+    )
+    results["blur"] = evaluate(
+        model, loader, field, identity_grid, blur, args, spec.num_classes, device
+    )
+    results["color"] = evaluate(
+        model, loader, field, identity_grid, color, args, spec.num_classes, device
+    )
+    results["screenshot"] = evaluate(
+        model, loader, field, identity_grid, screenshot, args, spec.num_classes, device
     )
 
     crop_runs = [
@@ -200,7 +250,7 @@ def main() -> None:
 
     print(f"Checkpoint: {args.checkpoint}")
     print(f"{'condition':<12} {'clean':>7} {'attack':>7} {'noise':>7}")
-    for name in ("identity", "crop", "resize_0.75", "jpeg_50"):
+    for name in ("identity", "crop", "resize_0.75", "resize_224", "jpeg_75", "jpeg_50", "blur", "color", "screenshot"):
         row = results[name]
         print(f"{name:<12} {row['clean']:7.2f} {row['attack']:7.2f} {row['noise']:7.2f}")
 

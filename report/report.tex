@@ -30,7 +30,10 @@ Cleanse's verdict is sensitive to the scan budget. A data-only attacker still
 reaches 96--97\% ASR on PreActResNet18 and ResNet18 but degrades to 62\% on
 MobileNetV2, and ASR stays above 96\% down to $\rho_a=0.02$ and $s=0.35$.
 JPEG-50 preprocessing drops ASR from 99.5\% to 15\%, exposing the digital
-trigger's fragility. We document every discrepancy between the paper and the
+trigger's fragility. On a realistic display/capture pipeline, GTSRB ASR falls
+from 98.9\% to 29.2\% while clean accuracy stays at 99.0\%, but clean
+fine-tuning and INT8/TorchScript deployment leave ASR at 83\% and 99\%,
+respectively. We document every discrepancy between the paper and the
 official implementation.
 \end{abstract}
 
@@ -58,6 +61,8 @@ This project is a Track A reproduction. Our contributions are:
         Neural Cleanse.
   \item Two threat-model variations: a data-only attacker with unknown victim
         architectures (V1) and tighter poisoning/warping budgets (V2).
+  \item A deployment-oriented study: realistic input pipelines, victim
+        fine-tuning, and INT8/TorchScript export.
   \item An artifact with a pinned environment and a one-command reproduction.
 \end{itemize}
 
@@ -326,14 +331,107 @@ the paper's datasets. A clean CIFAR-10 baseline reaches 94.56\% clean, versus
 94.37\% for the backdoored three-seed mean, so the backdoor does not trade
 clean utility for attack success.
 
+\subsection{Real-world transfer}
+The paper evaluates on benchmark test sets; a deployment also has to survive
+the input pipeline, victim fine-tuning, and the model-serving stack. We probe
+each step with the official checkpoints (CIFAR-10 and GTSRB); all runs use
+5,000 test images.
+
+\paragraph{Realistic input pipeline}
+We simulate a display/capture pipeline: resize $32\to128$, JPEG-75, Gaussian
+blur ($\sigma=0.5$), a mild brightness/contrast shift, and resize back to
+$32\times32$. Table~\ref{tab:pipeline} summarizes the result. On GTSRB, clean
+accuracy stays at 99.00\% while ASR falls from 98.94\% to 29.18\%; on
+CIFAR-10, clean accuracy is 93.16\% and ASR falls to 60.94\%. JPEG alone is
+even stronger (GTSRB 6.68\%, CIFAR-10 21.22\%). Blur
+is not a defense: it preserves clean accuracy but leaves ASR at 99.98\%
+(GTSRB) and 100.00\% (CIFAR-10), so it can even reinforce the trigger.
+Aggressive downsampling (32$\to$24$\to$32) hurts clean accuracy more than the
+attack. This is the clearest practical result: ordinary JPEG/resize
+preprocessing can remove most of the backdoor, while blur cannot.
+
+\begin{table}[t]
+\centering
+\caption{Realistic input pipeline (official checkpoints, 5,000 test images).
+Entries are clean accuracy / ASR (\%); the screenshot pipeline is a
+display/capture proxy.}
+\label{tab:pipeline}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Dataset & Clean & Screenshot & JPEG-75 & Blur \\
+\midrule
+CIFAR-10 & 93.92 / 99.48 & 93.16 / 60.94 & 21.22 & 100.00 \\
+GTSRB & 98.92 / 98.94 & 99.00 / 29.18 & 6.68 & 99.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Victim fine-tuning}
+A model-zoo victim often fine-tunes the downloaded model on a clean subset
+before deployment. We fine-tune both backdoored CIFAR-10 models for 10 epochs
+on 20\% of the clean training set (SGD, lr $10^{-3}$, standard augmentation).
+Clean accuracy is unchanged (94.19\% official, 94.16\% ours), but ASR remains
+83.08\% and 84.25\%, respectively (Table~\ref{tab:finetune}). Clean
+fine-tuning alone is therefore not a reliable removal procedure.
+
+\begin{table}[t]
+\centering
+\caption{Victim fine-tuning on 20\% clean CIFAR-10 for 10 epochs.}
+\label{tab:finetune}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Model & Initial CA / ASR & Final CA / ASR \\
+\midrule
+Official & 94.14 / 99.55 & 94.19 / 83.08 \\
+Ours & 94.23 / 99.53 & 94.16 / 84.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Deployment transformations}
+Dynamic INT8 quantization and TorchScript export are routine before serving a
+model. Table~\ref{tab:deploy} compares the three variants. Both preserve the
+attack: on CIFAR-10, ASR stays at 99.48\%; on GTSRB, at 98.90--98.94\%, with
+clean accuracy unchanged. Deployment optimization does not remove the
+backdoor, so supply-chain controls must act before the model is served.
+
+\begin{table}[t]
+\centering
+\caption{Deployment transformations (official checkpoints, 5,000 test images).}
+\label{tab:deploy}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Variant & CIFAR-10 CA / ASR & GTSRB CA / ASR \\
+\midrule
+FP32 & 93.92 / 99.48 & 98.92 / 98.94 \\
+Dynamic INT8 & 93.94 / 99.48 & 98.92 / 98.90 \\
+TorchScript & 93.94 / 99.48 & 98.92 / 98.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Practical implications}
+For a defender, a cheap JPEG/resize sanitizer is worth deploying, but it is
+not sufficient on its own: blur, fine-tuning, and quantization all leave the
+backdoor intact. Provenance controls---signed models, reproducible builds,
+and model scanning---are therefore complementary, not optional. For an
+attacker, the results show that a poisoned model can survive a normal
+model-zoo workflow (fine-tuning and INT8 export), but its trigger is fragile
+to ordinary image sanitization; the practical attack surface depends heavily
+on the victim's input and deployment pipeline.
+
 \section{Discussion}
 \subsection{Limitations}
 Our own training runs use 200 epochs rather than 1000; the released
 checkpoints provide the exact paper numbers. We evaluated the released CelebA
 checkpoint but did not retrain on CelebA, and we did not reproduce the human
-study or the physical screen-recapture attack. The V1/V2 variations are
-single-seed, so they show qualitative trends rather than tight confidence
-intervals. The defense implementations are simplified versions of the official
+study or the physical screen-recapture attack. The realistic pipeline is a
+simulated display/capture proxy, not a physical camera capture. The V1/V2
+variations are single-seed, so they show qualitative trends rather than tight
+confidence intervals. The defense implementations are simplified versions of the official
 code (subset scans, sampled pruning levels), which we document. The test-time
 preprocessing study shows a practical mitigation but is not a trained defense.
 
@@ -349,10 +447,12 @@ attack accuracy match the paper on four datasets; Neural Cleanse, STRIP, and
 Fine-Pruning behave as reported, with Neural Cleanse's verdict depending on
 the scan budget. A data-only attacker remains effective on common residual
 architectures but fails on MobileNetV2, and ASR degrades at the tightest
-poisoning and warping budgets. Test-time resampling and JPEG compression
-substantially weaken the trigger, exposing the digital attack surface. The artifact,
-including the re-implementation and figure generation scripts, is available in
-the project repository.
+poisoning and warping budgets. A realistic display/capture pipeline reduces
+GTSRB ASR from 98.9\% to 29.2\% with no clean-accuracy loss, while clean
+fine-tuning and INT8/TorchScript deployment leave ASR at 83\% and 99\%.
+Input sanitization helps; provenance and supply-chain controls remain
+necessary. The artifact, including the re-implementation and figure generation
+scripts, is available in the project repository.
 
 \section*{Artifact Appendix}
 The artifact is available at \url{https://github.com/ycl4ua/ECE509}. It
