@@ -7,7 +7,7 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
 
 **Repository:** https://github.com/ycl4ua/ECE509
 
-## Status (2026-11-16)
+## Status (2026-12-04)
 
 - [x] One-page proposal (`proposal/proposal.pdf`, English)
 - [x] Environment: Python 3.11.9, torch 2.2.2+cu121, torchvision 0.17.2,
@@ -58,7 +58,9 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
       max abs diff 0.0 on triggered and poisoned images; 0 / 256 label
       mismatches.
 - [x] Final report (`report/report.pdf`, compiled from `report/report.tex`).
-- [ ] Demo and presentation.
+- [x] Presentation slides (`slides/slides.pdf`, 12-minute deck; 5 backup slides).
+- [x] Demo notebook (`demo/wanet_demo.ipynb`, optional/encouraged): clean vs
+      warped predictions and the JPEG-50 ASR drop, using the released checkpoint.
 
 ## Repository layout
 
@@ -80,8 +82,16 @@ ECE509_WaNet/
     results.md         consolidated results log
     compute.md         hardware, timings, and estimates
   report/
-    report.tex         IEEEtran final-report skeleton
+    report.tex         IEEEtran final report
     references.bib     bibliography
+  slides/
+    slides.tex         12-minute Beamer deck
+    figures/           generated slide figures
+    slides.pdf         compiled deck
+  demo/
+    wanet_demo.ipynb   executable demo notebook
+    demo.py            script version (saves images and JSON)
+    demo_utils.py      shared helpers
   results/             checkpoints, metrics, and JSON outputs
   figures/             generated figures
   third_party/
@@ -122,6 +132,20 @@ The same commands are wrapped in `scripts/train_mnist.ps1`,
   `scripts/run_defenses.ps1`.
 
 The Full mode takes many GPU-hours; see `docs/compute.md` for the estimate.
+
+## Presentation
+
+`slides/slides.pdf` is the 12-minute deck (12 main slides + 5 backup slides).
+Rebuild the figures with `python slides/make_figures.py`; compile the deck with
+TinyTeX `pdflatex` from the `slides/` directory. See `slides/README.md`.
+
+## Demo
+
+`demo/wanet_demo.ipynb` is a 1–2 minute notebook using the released CIFAR-10
+checkpoint. It shows the clean / warped / residual images, clean vs triggered
+predictions, and the JPEG-50 ASR drop. Run it with the project's Python 3.11
+kernel, or run `python demo/demo.py` to regenerate `demo_grid.png`,
+`demo_jpeg.png`, and `demo_results.json`. See `demo/README.md`.
 
 ## Notes
 

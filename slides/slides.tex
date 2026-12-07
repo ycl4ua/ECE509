@@ -1,0 +1,455 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\definecolor{primary}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{C44E52}
+\definecolor{soft}{HTML}{EAF0F6}
+\definecolor{graytext}{HTML}{555555}
+
+\hypersetup{
+  pdftitle={Reproducing WaNet: An Imperceptible Warping-based Backdoor Attack},
+  pdfauthor={Yicheng Leng, Zhuo Wang}
+}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{structure}{fg=primary}
+\setbeamercolor{title}{fg=primary}
+\setbeamercolor{frametitle}{fg=white,bg=primary}
+\setbeamercolor{block title}{fg=white,bg=primary}
+\setbeamercolor{block body}{fg=black,bg=soft}
+\setbeamercolor{footline}{fg=graytext,bg=white}
+\setbeamercolor{itemize item}{fg=primary}
+\setbeamercolor{itemize subitem}{fg=primary}
+\setbeamercolor{alerted text}{fg=accent}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamertemplate{itemize item}[circle]
+\setbeamertemplate{itemize subitem}[triangle]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.85cm,dp=0.18cm,leftskip=0.55cm,rightskip=0.4cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.52\paperwidth,ht=2.4ex,dp=1.2ex,left]{footline}
+      \hspace{0.55cm}\usebeamerfont{footline}\scriptsize Yicheng Leng, Zhuo Wang
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.48\paperwidth,ht=2.4ex,dp=1.2ex,right]{footline}
+      \usebeamerfont{footline}\scriptsize ECE 509 Track A \quad \insertframenumber/\inserttotalframenumber\hspace{0.55cm}
+    \end{beamercolorbox}%
+  }%
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% 1. Title
+% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \vspace*{0.55cm}
+  {\color{primary}\rule{\textwidth}{2pt}}\\[0.35cm]
+  {\usebeamerfont{title}\color{primary}Reproducing WaNet\par}
+  \vspace{0.05cm}
+  {\usebeamerfont{subtitle}\color{graytext}An Imperceptible Warping-based Backdoor Attack\par}
+  \vspace{0.55cm}
+  {\large Yicheng Leng \quad Zhuo Wang\par}
+  \vspace{0.1cm}
+  {\color{graytext}ECE 509 $\cdot$ Track A (Reproduction) $\cdot$ December 2026\par}
+  \vspace{0.5cm}
+  {\color{primary}\rule{\textwidth}{0.5pt}}\\[0.22cm]
+  \small We reproduce the paper's numbers, then test its stealth claim under weaker attackers, tighter budgets, and real deployment pipelines.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 2. Motivation
+% ---------------------------------------------------------------------------
+\begin{frame}{Why this matters}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Models are increasingly trained and shipped by third parties.
+        \item A backdoored model passes clean validation but misclassifies inputs carrying a secret trigger.
+        \item WaNet (ICLR 2021) claims a trigger that is \alert{imperceptible to humans} and \alert{evades Neural Cleanse, Fine-Pruning, and STRIP}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Our three questions}
+        \small
+        1. Does it reproduce exactly?\\
+        2. Does the stealth claim hold---and under what conditions?\\
+        3. Does it survive real-world pipelines?
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.35em}
+  \begin{block}{}
+    \centering A reproduction should test the claim's \alert{boundary}, not only its average.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 3. WaNet in one slide
+% ---------------------------------------------------------------------------
+\begin{frame}{WaNet in one slide}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/trigger_cifar10.png}\\[-0.1em]
+      {\scriptsize Clean / warped / residual (CIFAR-10).}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      \begin{itemize}
+        \item Fixed elastic warp $M$ from a $k\times k$ control grid; warp the image and relabel it to the target class.
+        \item \alert{Noise mode}: random warp, clean label. Forces the model to learn the specific warp, not pixel artifacts.
+        \item Threat model: attacker controls training and delivers weights; victim validates on clean data only.
+      \end{itemize}
+      \vspace{0.2em}
+      {\footnotesize
+      \[
+        M=\phi\!\left(\uparrow\!\left(\psi(\mathrm{rand}_{[-1,1]}(k,k,2))\times s\right)\right)
+      \]}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 4. Methodology
+% ---------------------------------------------------------------------------
+\begin{frame}{How we reproduced it}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Independent PyTorch implementation of the warping field, poisoning, noise mode, training, and evaluation.
+        \item Official checkpoints used to verify the exact paper numbers.
+        \item 3 seeds on MNIST, CIFAR-10, and GTSRB; released checkpoints on four datasets.
+      \end{itemize}
+      \vspace{0.3em}
+      \small 47 GPU-hours on one RTX 4070 Laptop (8 GB).
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Pixel-wise cross-check}
+        \scriptsize
+        \begin{tabular}{lr}
+          \toprule
+          Triggered images & max diff \alert{0.0}\\
+          Poisoned split & max diff \alert{0.0}\\
+          Noise-mode images & max diff \alert{0.0}\\
+          Label mismatches & \alert{0 / 256}\\
+          Identity grid & $3\times10^{-8}$\\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 5. Main result
+% ---------------------------------------------------------------------------
+\begin{frame}{Main result: exact reproduction}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \centering
+      {\scriptsize Released checkpoints evaluated with our code.}\\[-0.2em]
+      \scriptsize
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lcccc}
+        \toprule
+        Dataset & Clean & Attack & Noise & Paper\\
+        \midrule
+        MNIST & 99.52 & 99.86 & 98.4--98.5 & 99.52/99.86/98.20\\
+        CIFAR-10 & 94.14 & 99.55 & 92.1--92.3 & 94.15/99.55/93.55\\
+        GTSRB & 98.99 & 98.96 & 99.03 & 98.97/98.78/98.01\\
+        CelebA & 79.01 & 99.04 & 77.60 & 78.99/99.33/76.74\\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      {\scriptsize Our own 3-seed training runs.}\\[-0.2em]
+      \scriptsize
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lccc}
+        \toprule
+        Dataset & Clean & Attack & Noise\\
+        \midrule
+        MNIST & 99.24$\pm$0.03 & 99.04$\pm$0.23 & 98.76$\pm$0.17\\
+        CIFAR-10 & 94.37$\pm$0.16 & 99.63$\pm$0.19 & 92.18$\pm$0.08\\
+        GTSRB & 98.80$\pm$0.28 & 99.75$\pm$0.01 & 98.47$\pm$0.23\\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \begin{block}{}
+    \centering Clean and attack accuracy within \alert{0.3 pp} on all four datasets; seed std $\le$0.28.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 6. Defenses
+% ---------------------------------------------------------------------------
+\begin{frame}{Defenses: the stealth claim is real but fragile}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/nc_bars.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \scriptsize
+      \begin{itemize}
+        \item Official CIFAR-10: \alert{0.89} (passes); MNIST: \alert{1.99}--\alert{2.08} (threshold).
+        \item No-noise model: \alert{5.14} --- caught.
+        \item Our 200-epoch model: \alert{2.40} --- marginal; 5-epoch scan: \alert{37.4}.
+        \item STRIP: entropy overlaps; Fine-Pruning: clean 9.89 vs attack 99.98 at 63/64.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.2em}
+  \begin{block}{}
+    \centering CIFAR-10 holds comfortably; MNIST sits at the threshold; the margin depends on \alert{training, scan, and run variance}.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 7. Noise-mode mechanism
+% ---------------------------------------------------------------------------
+\begin{frame}{Noise mode is the mechanism, not a trick}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{With noise mode}
+        \centering
+        {\Large 94.23 / 99.53 / \alert{92.22}}\\[-0.1em]
+        {\scriptsize clean / attack / noise}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Without noise mode}
+        \centering
+        {\Large 94.53 / 99.73 / \alert{75.24}}\\[-0.1em]
+        {\scriptsize clean / attack / noise}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item Clean and attack are essentially unchanged; noise accuracy drops \alert{17 pp}.
+    \item Neural Cleanse: 0.89 (official) $\rightarrow$ \alert{5.14} (no-noise).
+  \end{itemize}
+  \vspace{0.2em}
+  \begin{block}{}
+    \centering Without noise mode, the model learns pixel artifacts instead of the warp.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 8. V1
+% ---------------------------------------------------------------------------
+\begin{frame}{Does the attacker need full training control? (V1)}
+  \small
+  Attacker pre-generates a fixed poisoned dataset; the victim trains an unknown architecture with standard augmentation.\par
+  \vspace{0.35em}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+    Victim & Clean & Attack (ASR)\\
+    \midrule
+    PreActResNet18 & 93.96 & \alert{97.01}\\
+    ResNet18 & 93.78 & \alert{96.16}\\
+    VGG16 & 92.29 & 90.02\\
+    MobileNetV2 & 85.21 & 62.39\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.35em}
+  \begin{itemize}
+    \item The paper's ``total training control'' assumption can be relaxed on residual networks.
+    \item MobileNetV2 is a failure case: its clean accuracy is also only 85.21 (hyperparameters tuned for PreActResNet18).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 9. V2
+% ---------------------------------------------------------------------------
+\begin{frame}{How tight can the budget be? (V2)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/v2_budget.png}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \small
+      \begin{itemize}
+        \item $\rho_a=0.05$: 98.56; $0.02$: 96.23; $0.01$: \alert{84.57}.
+        \item $s=0.35$: 97.53; $s=0.25$: \alert{85.45}.
+        \item Clean accuracy stays above 92.7\%.
+      \end{itemize}
+      \vspace{0.2em}
+      {\scriptsize 5$\times$ less poison and a 30\% weaker warp still work; the breaking point is around $\rho_a=0.01$ and $s=0.25$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 10. Real-world transfer
+% ---------------------------------------------------------------------------
+\begin{frame}{Real-world transfer: does the attack survive?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/realworld_asr.png}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Input pipeline}: GTSRB 98.9$\rightarrow$\alert{29.2}, CIFAR-10 99.5$\rightarrow$60.9; JPEG-50 4.8/15.0; blur $\approx$100.
+        \item \textbf{Fine-tuning} (20\% clean, 10 epochs): 99.5$\rightarrow$\alert{83.1} (official), 84.3 (ours); clean unchanged.
+        \item \textbf{Deployment}: INT8 / TorchScript keep ASR $\approx$99\%.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.15em}
+  \begin{block}{}
+    \centering JPEG/resize sanitization removes most of the attack; fine-tuning, blur, and quantization do not. \alert{Provenance matters.}
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 11. Takeaways
+% ---------------------------------------------------------------------------
+\begin{frame}{Takeaways}
+  \begin{enumerate}
+    \item \textbf{Exact reproduction.} Independent, pixel-identical implementation; clean/attack within 0.3 pp on four datasets; 3 seeds.
+    \item \textbf{Stealth is conditional.} CIFAR-10 official passes NC (0.89); MNIST sits at the threshold (1.99--2.08); no-noise is caught (5.14); ours is marginal (2.40); NC is budget- and run-sensitive.
+    \item \textbf{Real-world matters.} JPEG/resize sanitization kills most of the ASR (99.5$\rightarrow$15); fine-tuning, blur, and INT8 do not; supply-chain provenance remains necessary.
+  \end{enumerate}
+  \vspace{0.35em}
+  \small
+  \textbf{Limitations:} 200 epochs (official 1000), no human study or physical camera capture, single-seed variations, simplified defenses.
+  \vspace{0.35em}
+
+  \small
+  Report: \texttt{report/report.pdf} \quad Artifact: \url{https://github.com/ycl4ua/ECE509}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% 12. Thank you
+% ---------------------------------------------------------------------------
+\begin{frame}[plain]
+  \centering
+  \vspace{2.1cm}
+  {\Huge\color{primary} Thank you}\\[0.55cm]
+  {\large Questions?}\\[1.1cm]
+  {\small Yicheng Leng \quad Zhuo Wang \quad ECE 509 $\cdot$ Track A}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+% Backup
+% ---------------------------------------------------------------------------
+\begin{frame}{Backup: claims table (1/2)}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}p{0.45cm}p{3.3cm}p{3.3cm}p{7.3cm}@{}}
+    \toprule
+    \# & Claim & Paper & Ours / status\\
+    \midrule
+    C1 & MNIST all-to-one & 99.52/99.86/98.20 & 99.52/99.86/98.4--98.5 (R)\\
+    C2 & CIFAR-10 all-to-one & 94.15/99.55/93.55 & 94.14/99.55/92.1--92.3 (R)\\
+    C3 & GTSRB all-to-one & 98.97/98.78/98.01 & 98.99/98.96/99.03 (R)\\
+    C4 & CelebA all-to-one & 78.99/99.33/76.74 & 79.01/99.04/77.60 (R)\\
+    C5 & All-to-all & 95.90/93.36/98.31/78.58 & CIFAR 93.40, MNIST 98.73, GTSRB 98.05 (P)\\
+    C6 & Noise mode needed for NC evasion & without noise, NC detects & no-noise 5.14 vs official 0.89 (R)\\
+    C7 & Passes Neural Cleanse & Anom. index $<2$ & CIFAR-10 0.89; MNIST 1.99--2.08 (borderline); ours 2.40 (P)\\
+    C8 & Passes Fine-Pruning & no clean/attack gap & MNIST 9.89/99.98 at 63/64 (R)\\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}{Backup: claims table (2/2)}
+  \scriptsize
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}p{0.45cm}p{3.3cm}p{3.3cm}p{7.3cm}@{}}
+    \toprule
+    \# & Claim & Paper & Ours / status\\
+    \midrule
+    C9 & Passes STRIP & entropy overlap & MNIST/CIFAR-10 overlap (R)\\
+    C10 & Human study & 28.0\% vs $\le$7.7\% & not reproduced (N; optional)\\
+    C11 & Physical screen capture & 98\%/96\% & simulated pipeline only (N; optional)\\
+    C12 & Spectral-signature defense & inseparable & not reproduced (N; optional)\\
+    C13 & Stability across 8 warps & 94.42/99.40/93.16 & not reproduced (N; optional)\\
+    C14 & $s$ and $k$ ablations & ASR rises with $s,k$ & $s$ covered by V2; $k$ pending (P)\\
+    C15 & All-to-all defenses & passes NC/FP/STRIP & not reproduced (N; optional)\\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}{Backup: assumptions and discrepancies}
+  \small
+  \begin{itemize}
+    \item \textbf{Noise mode:} paper says Gaussian noise; official code uses uniform. We default to uniform and support both.
+    \item \textbf{Training length:} paper says ``until convergence''; official code defaults to 1000 epochs. Our runs use 100--200 epochs and report the gap.
+    \item \textbf{Poisoning:} paper describes replacing a fraction; official code poisons the first $\rho_a$ of each batch on the fly. Our online mode matches the code; precomputed mode matches the static-dataset interpretation.
+    \item \textbf{GTSRB numbers:} paper 98.97/98.78, README 98.87/99.33; our 98.99/98.96.
+    \item \textbf{Environment:} official code pins torch 1.5.0, which cannot run on the RTX 4070 (Ada). We use torch 2.2.2+cu121 and document every compatibility patch.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: per-seed numbers and compute}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \scriptsize
+      \begin{tabular}{lccc}
+        \toprule
+        Dataset & Seeds & Clean & Attack\\
+        \midrule
+        MNIST & 0/1/2 & 99.26/99.25/99.21 & 99.07/98.80/99.26\\
+        CIFAR-10 & 0/1/2 & 94.23/94.35/94.54 & 99.53/99.50/99.85\\
+        GTSRB & 0/1/2 & 99.11/98.72/98.58 & 99.75/99.74/99.75\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{itemize}
+        \item Total compute: \alert{47 GPU-hours} on one RTX 4070 Laptop (8 GB).
+        \item Main and variation queue: 30.6 h.
+        \item GTSRB all-to-all: 3.3 h.
+        \item Earlier main, ablation, defense: 11 h.
+        \item Evaluation, robustness, cross-check: 2 h.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup: defense details}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/fine_pruning_cifar10.png}\\[-0.2em]
+      {\scriptsize Fine-Pruning: clean collapses before attack.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{../figures/strip_cifar10.png}\\[-0.2em]
+      {\scriptsize STRIP: clean and backdoor entropies overlap.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

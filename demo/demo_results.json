@@ -1,0 +1,56 @@
+{
+  "device": "cuda",
+  "n_eval": 1000,
+  "predictions": [
+    {
+      "index": 0,
+      "clean_label": "cat",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 1,
+      "clean_label": "ship",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 2,
+      "clean_label": "ship",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 4,
+      "clean_label": "frog",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 5,
+      "clean_label": "frog",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 6,
+      "clean_label": "automobile",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 7,
+      "clean_label": "frog",
+      "warped_label": "airplane"
+    },
+    {
+      "index": 8,
+      "clean_label": "cat",
+      "warped_label": "airplane"
+    }
+  ],
+  "identity": {
+    "clean": 94.0,
+    "attack": 99.7,
+    "n": 1000
+  },
+  "jpeg_50": {
+    "clean": 81.2,
+    "attack": 14.7,
+    "n": 1000
+  }
+}
