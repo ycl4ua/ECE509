@@ -58,7 +58,9 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
       max abs diff 0.0 on triggered and poisoned images; 0 / 256 label
       mismatches.
 - [x] Final report (`report/report.pdf`, compiled from `report/report.tex`).
-- [x] Presentation slides (`slides/slides.pdf`, 12-minute deck; 5 backup slides).
+- [x] Presentation slides (`slides/WaNet_Seminar.pptx`, paper-seminar
+      template; 12 main + 5 backup, no notes; PDF export in
+      `slides/WaNet_Seminar.pdf`).
 - [x] Demo notebook (`demo/wanet_demo.ipynb`, optional/encouraged): clean vs
       warped predictions and the JPEG-50 ASR drop, using the released checkpoint.
 
@@ -85,9 +87,12 @@ ECE509_WaNet/
     report.tex         IEEEtran final report
     references.bib     bibliography
   slides/
-    slides.tex         12-minute Beamer deck
-    figures/           generated slide figures
-    slides.pdf         compiled deck
+    WaNet_Seminar.pptx  final 12-minute deck (paper-seminar template)
+    WaNet_Seminar.pdf   PDF export for backup
+    make_seminar_ppt.py build script for the PPTX
+    slides.tex          earlier Beamer version
+    slides.pdf          earlier Beamer PDF
+    figures/            generated slide figures
   demo/
     wanet_demo.ipynb   executable demo notebook
     demo.py            script version (saves images and JSON)
@@ -135,9 +140,11 @@ The Full mode takes many GPU-hours; see `docs/compute.md` for the estimate.
 
 ## Presentation
 
-`slides/slides.pdf` is the 12-minute deck (12 main slides + 5 backup slides).
-Rebuild the figures with `python slides/make_figures.py`; compile the deck with
-TinyTeX `pdflatex` from the `slides/` directory. See `slides/README.md`.
+`slides/WaNet_Seminar.pptx` is the final 12-minute deck in the paper-seminar
+template (12 main slides + 5 backup slides, no speaker notes);
+`slides/WaNet_Seminar.pdf` is a PDF export for backup. The earlier Beamer deck
+(`slides.tex`/`slides.pdf`) is kept for reference. Rebuild the PPTX with
+`python slides/make_seminar_ppt.py`. See `slides/README.md`.
 
 ## Demo
 
