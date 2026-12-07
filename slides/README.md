@@ -19,10 +19,10 @@ C:\workplace\Python\python.exe make_seminar_ppt.py
 The script writes `WaNet_Seminar.pptx` in this directory; open it in PowerPoint
 and export to PDF if needed.
 
-## Earlier Beamer version
+## Speaker notes
 
-`slides.tex` / `slides.pdf` is the earlier Beamer deck, kept for reference.
-The final PPTX above is the one to present.
+`SPEAKER_NOTES.md` is an optional rehearsal script. It is not embedded in the
+PPTX; the deck has no notes pages.
 
 ## Structure
 
