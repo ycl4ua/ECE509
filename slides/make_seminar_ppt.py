@@ -594,6 +594,17 @@ def main():
         1.7,
         15,
     )
+    add_text(
+        slide,
+        "Conclusion: the main all-to-one results match the paper within 0.3 pp on all four datasets — the core claim reproduces.",
+        0.75,
+        6.45,
+        11.83,
+        0.6,
+        15,
+        True,
+        NAVY,
+    )
 
     # 10. Defenses
     slide = new_slide(prs)
@@ -631,6 +642,17 @@ def main():
         15,
     )
     add_picture(slide, SLIDE_FIG / "nc_bars.png", 6.55, 2.78, 6.05, "Neural Cleanse Anomaly Index (threshold 2).")
+    add_text(
+        slide,
+        "Conclusion: WaNet does evade all three defenses, but the margin is budget- and dataset-dependent — the claim is real but fragile.",
+        0.75,
+        6.25,
+        11.83,
+        0.6,
+        15,
+        True,
+        NAVY,
+    )
 
     # 11. Noise-mode ablation
     slide = new_slide(prs)
@@ -666,6 +688,17 @@ def main():
         11.83,
         4.2,
         18,
+    )
+    add_text(
+        slide,
+        "Conclusion: removing noise mode makes the backdoor detectable, confirming the paper's mechanism claim.",
+        0.75,
+        5.30,
+        11.83,
+        0.6,
+        15,
+        True,
+        NAVY,
     )
 
     # 12. V1
@@ -711,6 +744,17 @@ def main():
         4.2,
         16,
     )
+    add_text(
+        slide,
+        "Conclusion: the attack survives a data-only attacker on residual nets, but not MobileNetV2 — training control matters.",
+        0.75,
+        5.45,
+        11.83,
+        0.6,
+        15,
+        True,
+        NAVY,
+    )
 
     # 13. V2
     slide = new_slide(prs)
@@ -744,6 +788,17 @@ def main():
         17,
     )
     add_picture(slide, SLIDE_FIG / "v2_budget.png", 6.55, 2.85, 6.05, "ASR vs. poisoning rate and warp strength (CIFAR-10).")
+    add_text(
+        slide,
+        "Conclusion: the attack still works with 5× less poison and a 30% weaker warp — the paper's budget can be reduced substantially.",
+        0.75,
+        5.95,
+        11.83,
+        0.6,
+        15,
+        True,
+        NAVY,
+    )
 
     # 14. Real world
     slide = new_slide(prs)
@@ -781,6 +836,17 @@ def main():
         15,
     )
     add_picture(slide, SLIDE_FIG / "realworld_asr.png", 6.55, 2.85, 6.05, "ASR under a display/capture pipeline and JPEG-50.")
+    add_text(
+        slide,
+        "Conclusion: JPEG/resize removes most of the attack; fine-tuning and quantization do not — input sanitization matters.",
+        0.75,
+        6.35,
+        11.83,
+        0.6,
+        15,
+        True,
+        NAVY,
+    )
 
     # 15. Assessment
     slide = new_slide(prs)
