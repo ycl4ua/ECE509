@@ -553,23 +553,23 @@ def main():
     add_context(
         slide,
         "Main reproduction: train WaNet all-to-one on four datasets, then measure clean accuracy, attack success rate, and noise accuracy.",
-        "Reports clean accuracy, ASR, and noise accuracy on MNIST, CIFAR-10, GTSRB, and CelebA with k=4, s=0.5, poison 0.1, noise 0.2.",
+        "Fig. 5a (Attack experiments, §4.2) reports clean, attack, and noise accuracy on MNIST, CIFAR-10, GTSRB, and CelebA with k=4, s=0.5, poison 0.1, noise 0.2.",
         "Released checkpoints evaluated with our code, plus 3-seed training runs on MNIST, CIFAR-10, and GTSRB (100–200 epochs).",
     )
     add_table(
         slide,
         [
-            ["Dataset", "Clean acc.", "ASR", "Noise acc.", "Paper (clean / ASR)"],
-            ["MNIST", "99.52", "99.86", "98.4–98.5", "99.52 / 99.86"],
-            ["CIFAR-10", "94.14", "99.55", "92.1–92.3", "94.15 / 99.55"],
-            ["GTSRB", "98.99", "98.96", "99.03", "98.97 / 98.78"],
-            ["CelebA", "79.01", "99.04", "77.60", "78.99 / 99.33"],
+            ["Dataset", "Clean acc.", "ASR", "Noise acc.", "Paper (clean / ASR / noise)"],
+            ["MNIST", "99.52", "99.86", "98.4–98.5", "99.52 / 99.86 / 98.20"],
+            ["CIFAR-10", "94.14", "99.55", "92.1–92.3", "94.15 / 99.55 / 93.55"],
+            ["GTSRB", "98.99", "98.96", "99.03", "98.97 / 98.78 / 98.01"],
+            ["CelebA", "79.01", "99.04", "77.60", "78.99 / 99.33 / 76.74"],
         ],
         0.75,
         2.72,
         11.8,
         2.25,
-        [2.8, 1.9, 1.9, 2.2, 3.0],
+        [2.4, 1.8, 1.6, 2.1, 3.9],
         14,
     )
     add_bullets(
@@ -581,7 +581,7 @@ def main():
             ),
             (
                 "Noise accuracy:",
-                " random by construction; we report ranges rather than a single number.",
+                " random by construction; the paper reports one run, we report ranges.",
             ),
             (
                 "GTSRB discrepancy:",
