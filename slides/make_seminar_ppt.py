@@ -701,67 +701,12 @@ def main():
         NAVY,
     )
 
-    # 12. V1
+    # 12. Tighter budget
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A weaker attacker still works", "Extension · V1", 12)
+    add_header(slide, "EVALUATION", "A tighter budget still works", "Extension · Budget", 12)
     add_context(
         slide,
-        "Threat-model variation V1 (data-only attacker): give the victim a fixed poisoned dataset; the victim trains an unknown architecture with standard augmentation.",
-        "Assumes the attacker controls the full training process and knows the architecture; V1 relaxes both.",
-        "Four victim architectures trained on the same poisoned CIFAR-10 set; report clean accuracy and ASR.",
-    )
-    add_table(
-        slide,
-        [
-            ["Victim", "Clean acc.", "ASR"],
-            ["PreActResNet18", "93.96", "97.01"],
-            ["ResNet18", "93.78", "96.16"],
-            ["VGG16", "92.29", "90.02"],
-            ["MobileNetV2", "85.21", "62.39"],
-        ],
-        0.75,
-        2.72,
-        5.3,
-        2.25,
-        [2.5, 1.4, 1.4],
-        14,
-    )
-    add_bullets(
-        slide,
-        [
-            (
-                "Reading:",
-                " residual networks survive; MobileNetV2 is a failure case (clean accuracy 85.21, hyperparameters tuned for PreActResNet18).",
-            ),
-            (
-                "Why MobileNetV2 fails:",
-                " lower capacity and hyperparameters tuned for PreActResNet18; the attack is not fully architecture-independent.",
-            ),
-        ],
-        6.55,
-        2.78,
-        6.05,
-        4.2,
-        16,
-    )
-    add_text(
-        slide,
-        "Conclusion: the attack survives a data-only attacker on residual nets, but not MobileNetV2 — training control matters.",
-        0.75,
-        5.45,
-        11.83,
-        0.6,
-        15,
-        True,
-        NAVY,
-    )
-
-    # 13. V2
-    slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A tighter budget still works", "Extension · V2", 13)
-    add_context(
-        slide,
-        "Threat-model variation V2 (tighter budget): reduce the poisoning rate and warp strength, then retrain CIFAR-10.",
+        "Tighter budget: reduce the poisoning rate and warp strength, then retrain CIFAR-10.",
         "Reports ablations of warp strength s and grid size k; the poisoning rate is fixed at 0.1.",
         "One run per setting: poisoning rate 0.1 → 0.01 and s 0.5 → 0.25, with everything else fixed.",
     )
@@ -800,9 +745,9 @@ def main():
         NAVY,
     )
 
-    # 14. Real world
+    # 13. Real world
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Does it survive real practice?", "Extension · Deployment", 14)
+    add_header(slide, "EVALUATION", "Does it survive real practice?", "Extension · Deployment", 13)
     add_context(
         slide,
         "Deployment stress test: pass triggered images through benign transforms and deployment steps, then measure how much ASR survives.",
@@ -848,9 +793,9 @@ def main():
         NAVY,
     )
 
-    # 15. Assessment
+    # 14. Assessment
     slide = new_slide(prs)
-    add_header(slide, "ASSESSMENT", "What holds, what is limited", "Conclusion", 15)
+    add_header(slide, "ASSESSMENT", "What holds, what is limited", "Conclusion", 14)
     add_text(slide, "Strengths", 0.75, 1.72, 5.7, 0.35, 18, True, NAVY)
     add_bullets(
         slide,
@@ -872,7 +817,7 @@ def main():
         [
             ("Training budget:", " 200 epochs vs. 1000; the reduced-epoch model is more detectable (2.40 vs. 0.89)."),
             ("Coverage:", " no human study or physical camera capture; a simulated display/capture proxy."),
-            ("Variations:", " single-seed; V1/V2 show trends, not tight confidence intervals."),
+            ("Variations:", " single-seed; the budget sweep shows trends, not tight confidence intervals."),
             ("Defenses:", " simplified implementations; Neural Cleanse is unstable."),
         ],
         6.9,
@@ -893,9 +838,9 @@ def main():
         NAVY,
     )
 
-    # 16. Backup: claims 1
+    # 15. Backup: claims 1
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Claims and status (1/2)", "Backup", 16)
+    add_header(slide, "BACKUP", "Claims and status (1/2)", "Backup", 15)
     add_table(
         slide,
         [
@@ -917,9 +862,9 @@ def main():
         11,
     )
 
-    # 17. Backup: claims 2
+    # 16. Backup: claims 2
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Claims and status (2/2)", "Backup", 17)
+    add_header(slide, "BACKUP", "Claims and status (2/2)", "Backup", 16)
     add_table(
         slide,
         [
@@ -940,9 +885,9 @@ def main():
         11,
     )
 
-    # 18. Backup: assumptions
+    # 17. Backup: assumptions
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Assumptions and discrepancies", "Backup", 18)
+    add_header(slide, "BACKUP", "Assumptions and discrepancies", "Backup", 17)
     add_bullets(
         slide,
         [
@@ -974,9 +919,9 @@ def main():
         16,
     )
 
-    # 19. Backup: per-seed and compute
+    # 18. Backup: per-seed and compute
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Per-seed numbers and compute", "Backup", 19)
+    add_header(slide, "BACKUP", "Per-seed numbers and compute", "Backup", 18)
     add_table(
         slide,
         [
@@ -1008,9 +953,9 @@ def main():
         15,
     )
 
-    # 20. Backup: defense details
+    # 19. Backup: defense details
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Defense details", "Backup", 20)
+    add_header(slide, "BACKUP", "Defense details", "Backup", 19)
     add_picture(slide, FIG / "fine_pruning_cifar10.png", 0.75, 1.95, 5.85, "Fine-Pruning: clean collapses before attack.")
     add_picture(slide, FIG / "strip_cifar10.png", 6.85, 1.95, 5.85, "STRIP: clean and backdoor entropies overlap.")
 
