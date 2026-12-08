@@ -272,7 +272,7 @@ def main():
 
     # 2. Problem
     slide = new_slide(prs)
-    add_header(slide, "INTRODUCTION", "A backdoor in the ML supply chain", "Section 1", 2)
+    add_header(slide, "INTRODUCTION", "A backdoor in the ML supply chain", "Paper §1", 2)
     add_bullets(
         slide,
         [
@@ -300,9 +300,57 @@ def main():
         19,
     )
 
-    # 3. WaNet idea
+    # 3. Threat model and claims
     slide = new_slide(prs)
-    add_header(slide, "BACKGROUND", "WaNet's idea: warp, not patch", "Section 2", 3)
+    add_header(slide, "THREAT MODEL", "What the paper assumes and claims", "Paper §2.1", 3)
+    add_bullets(
+        slide,
+        [
+            (
+                "Attacker:",
+                " controls training (data and process), chooses the warp M and target ŷ, and delivers the weights.",
+            ),
+            (
+                "Victim:",
+                " validates clean accuracy and deploys; never sees a triggered input.",
+            ),
+            (
+                "Knowledge:",
+                " the attacker does not see the victim's private validation set.",
+            ),
+        ],
+        0.75,
+        1.82,
+        5.7,
+        4.9,
+        16,
+    )
+    add_bullets(
+        slide,
+        [
+            (
+                "Claims:",
+                " clean accuracy preserved; attack success rate near 100%; evades Neural Cleanse, Fine-Pruning, and STRIP.",
+            ),
+            (
+                "Evaluation:",
+                " MNIST, CIFAR-10, GTSRB, CelebA; metrics: clean accuracy, attack success rate, noise accuracy.",
+            ),
+            (
+                "Human study:",
+                " trained participants struggle to spot the warp.",
+            ),
+        ],
+        6.9,
+        1.82,
+        5.7,
+        4.9,
+        16,
+    )
+
+    # 4. WaNet idea
+    slide = new_slide(prs)
+    add_header(slide, "BACKGROUND", "WaNet's idea: warp, not patch", "Paper §3.1", 4)
     add_bullets(
         slide,
         [
@@ -327,9 +375,9 @@ def main():
     )
     add_picture(slide, FIG / "trigger_cifar10.png", 6.55, 2.55, 6.05, "Clean / warped / residual (CIFAR-10).")
 
-    # 4. Warping field: sparse grid to dense field
+    # 5. Warping field: sparse grid to dense field
     slide = new_slide(prs)
-    add_header(slide, "BACKGROUND", "How the warping field M is built", "Section 2.1", 4)
+    add_header(slide, "BACKGROUND", "How the warping field M is built", "Paper §3.2", 5)
     add_bullets(
         slide,
         [
@@ -369,9 +417,9 @@ def main():
         DARK,
     )
 
-    # 5. Attack pipeline
+    # 6. Attack pipeline
     slide = new_slide(prs)
-    add_header(slide, "BACKGROUND", "How the attack is trained", "Section 2.2", 5)
+    add_header(slide, "BACKGROUND", "How the attack is trained", "Paper §3.3", 6)
     add_text(slide, "TRAIN", 0.75, 1.65, 1.0, 0.25, 9.5, True, GRAY)
     add_box(slide, "Clean sample\n(x, y)", 0.75, 2.05, 2.2, 0.8)
     add_arrow(slide, 2.95, 2.45, 3.15, 2.45)
@@ -404,9 +452,9 @@ def main():
         17,
     )
 
-    # 6. Noise mode
+    # 7. Noise mode
     slide = new_slide(prs)
-    add_header(slide, "BACKGROUND", "Noise mode: ignore random warps", "Section 2.3", 6)
+    add_header(slide, "BACKGROUND", "Noise mode: ignore random warps", "Paper §3.3", 7)
     add_bullets(
         slide,
         [
@@ -434,57 +482,9 @@ def main():
         19,
     )
 
-    # 7. Threat model and claims
-    slide = new_slide(prs)
-    add_header(slide, "THREAT MODEL", "What the paper assumes and claims", "Section 2.4", 7)
-    add_bullets(
-        slide,
-        [
-            (
-                "Attacker:",
-                " controls training (data and process), chooses M and target ŷ, and delivers the weights.",
-            ),
-            (
-                "Victim:",
-                " validates clean accuracy and deploys; never sees a triggered input.",
-            ),
-            (
-                "Knowledge:",
-                " the attacker does not see the victim's private validation set.",
-            ),
-        ],
-        0.75,
-        1.82,
-        5.7,
-        4.9,
-        16,
-    )
-    add_bullets(
-        slide,
-        [
-            (
-                "Claims:",
-                " clean accuracy preserved; ASR near 100%; evades Neural Cleanse, Fine-Pruning, and STRIP.",
-            ),
-            (
-                "Evaluation:",
-                " MNIST, CIFAR-10, GTSRB, CelebA; metrics: clean accuracy, ASR, noise accuracy.",
-            ),
-            (
-                "Human study:",
-                " trained participants struggle to spot the warp.",
-            ),
-        ],
-        6.9,
-        1.82,
-        5.7,
-        4.9,
-        16,
-    )
-
     # 8. Reproduction setup
     slide = new_slide(prs)
-    add_header(slide, "METHODOLOGY", "Reproduction setup", "Section 3", 8)
+    add_header(slide, "METHODOLOGY", "Reproduction setup", "Paper §4.1", 8)
     add_bullets(
         slide,
         [
@@ -549,7 +549,7 @@ def main():
 
     # 9. Main result
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "The main result reproduces", "Section 4.1", 9)
+    add_header(slide, "EVALUATION", "The main result reproduces", "Paper §4.2", 9)
     add_context(
         slide,
         "Main reproduction: train WaNet all-to-one on four datasets, then measure clean accuracy, attack success rate, and noise accuracy.",
@@ -608,7 +608,7 @@ def main():
 
     # 10. Defenses
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Defenses: real but fragile", "Section 4.2", 10)
+    add_header(slide, "EVALUATION", "Defenses: real but fragile", "Paper §4.4", 10)
     add_context(
         slide,
         "Defense evaluation: attack the backdoored models with Neural Cleanse, STRIP, and Fine-Pruning, and check whether each defense detects or removes the trigger.",
@@ -656,7 +656,7 @@ def main():
 
     # 11. Noise-mode ablation
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Section 4.3", 11)
+    add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Paper §4.6", 11)
     add_context(
         slide,
         "Ablation: retrain CIFAR-10 with the noise rate set to zero, changing nothing else.",
@@ -703,7 +703,7 @@ def main():
 
     # 12. V1
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A weaker attacker still works", "Section 5.1", 12)
+    add_header(slide, "EVALUATION", "A weaker attacker still works", "Extension · V1", 12)
     add_context(
         slide,
         "Threat-model variation V1 (data-only attacker): give the victim a fixed poisoned dataset; the victim trains an unknown architecture with standard augmentation.",
@@ -758,7 +758,7 @@ def main():
 
     # 13. V2
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A tighter budget still works", "Section 5.2", 13)
+    add_header(slide, "EVALUATION", "A tighter budget still works", "Extension · V2", 13)
     add_context(
         slide,
         "Threat-model variation V2 (tighter budget): reduce the poisoning rate and warp strength, then retrain CIFAR-10.",
@@ -802,7 +802,7 @@ def main():
 
     # 14. Real world
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Does it survive real practice?", "Section 6", 14)
+    add_header(slide, "EVALUATION", "Does it survive real practice?", "Extension · Deployment", 14)
     add_context(
         slide,
         "Deployment stress test: pass triggered images through benign transforms and deployment steps, then measure how much ASR survives.",
@@ -850,7 +850,7 @@ def main():
 
     # 15. Assessment
     slide = new_slide(prs)
-    add_header(slide, "ASSESSMENT", "What holds, what is limited", "Section 7", 15)
+    add_header(slide, "ASSESSMENT", "What holds, what is limited", "Conclusion", 15)
     add_text(slide, "Strengths", 0.75, 1.72, 5.7, 0.35, 18, True, NAVY)
     add_bullets(
         slide,

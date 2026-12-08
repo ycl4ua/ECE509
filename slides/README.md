@@ -20,11 +20,12 @@ and export to PDF if needed.
 
 ## Structure
 
-- Slides 1–15: title, introduction (backdoor basics), WaNet's warping idea,
-  warping-field construction (control grid → M → shifted sampling),
-  training/testing pipeline, noise mode, threat model and paper claims,
-  reproduction setup, main result, defenses, noise-mode ablation, V1, V2,
-  real-world transfer, strengths and limitations.
+- Slides 1–15: title, introduction (backdoor basics), paper threat model and
+  claims, WaNet's warping idea, warping-field construction, training/testing
+  pipeline, noise mode, reproduction setup, main result, defenses,
+  noise-mode ablation, V1, V2, deployment stress test, strengths and
+  limitations. Section labels cite the paper's numbering (Paper §...);
+  V1/V2 and the deployment study are marked Extension.
 - Slides 16–20: backup — claims and status (2 pages),
   assumptions/discrepancies, per-seed numbers and compute, defense details.
 
