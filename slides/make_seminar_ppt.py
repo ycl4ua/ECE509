@@ -644,7 +644,7 @@ def main():
     add_picture(slide, SLIDE_FIG / "nc_bars.png", 6.55, 2.78, 6.05, "Neural Cleanse Anomaly Index (threshold 2).")
     add_text(
         slide,
-        "Conclusion: WaNet does evade all three defenses, but the margin is budget- and dataset-dependent — the claim is real but fragile.",
+        "Conclusion: all three defenses are evaded, but Neural Cleanse's margin is thin and budget-dependent — real but fragile.",
         0.75,
         6.25,
         11.83,
