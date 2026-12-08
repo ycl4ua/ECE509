@@ -190,6 +190,47 @@ def add_arrow(slide, x1, y1, x2, y2):
     ln.append(tail)
 
 
+def add_context(slide, experiment, paper, ours, y=1.70):
+    """Add the 'what we ran / paper / ours' strip above a results slide."""
+    box = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.75), Inches(y), Inches(11.83), Inches(0.88)
+    )
+    box.fill.solid()
+    box.fill.fore_color.rgb = BOX_FILL
+    box.line.color.rgb = BORDER
+    box.line.width = Pt(0.75)
+    try:
+        box.shadow.inherit = False
+    except Exception:
+        pass
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.margin_left = Inches(0.14)
+    tf.margin_right = Inches(0.14)
+    tf.margin_top = Inches(0.05)
+    tf.margin_bottom = Inches(0.05)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    rows = (("Experiment: ", experiment), ("Paper: ", paper), ("Ours: ", ours))
+    for index, (label, text) in enumerate(rows):
+        p = tf.paragraphs[0] if index == 0 else tf.add_paragraph()
+        p.alignment = PP_ALIGN.LEFT
+        p.line_spacing = 1.0
+        p.space_after = Pt(1)
+        run = p.add_run()
+        run.text = label
+        run.font.name = FONT
+        run.font.size = Pt(11.5)
+        run.font.bold = True
+        run.font.color.rgb = NAVY
+        run = p.add_run()
+        run.text = text
+        run.font.name = FONT
+        run.font.size = Pt(11.5)
+        run.font.bold = False
+        run.font.color.rgb = DARK
+    return box
+
+
 def new_slide(prs):
     return prs.slides.add_slide(prs.slide_layouts[6])
 
@@ -294,15 +335,15 @@ def main():
         [
             (
                 "Sparse grid:",
-                " sample k×k displacements P ~ U[-1,1], normalize by mean |P|, upsample bicubically.",
+                " sample k×k displacements P ~ U[-1,1], normalize by mean |P|.",
             ),
             (
-                "Warp:",
-                " each output pixel p reads the input at p + s·M(p)/H; s=0.5, border-clipped, bilinear.",
+                "Dense field:",
+                " bicubic interpolation to H×W gives the fixed field M, sampled once and reused.",
             ),
         ],
         0.75,
-        1.58,
+        1.72,
         11.83,
         1.05,
         16,
@@ -310,10 +351,22 @@ def main():
     add_picture(
         slide,
         SLIDE_FIG / "warp_field_diagram.png",
-        1.07,
+        1.17,
         2.55,
-        11.2,
-        "Our field (seed 0, k=4, s=0.5); panel (c) shows the sampling shift at true pixel scale.",
+        11.0,
+        "Our field (seed 0, k=4); interpolation is bicubic, as in the paper (Eq. 5).",
+    )
+    add_text(slide, "Warp: B(x)[p] = x( p + s·M(p)/H )", 0.75, 6.28, 11.83, 0.35, 17, True, NAVY)
+    add_text(
+        slide,
+        "each output pixel p samples the input at a shifted position; s=0.5, border-clipped, bilinear.",
+        0.75,
+        6.66,
+        11.83,
+        0.3,
+        14,
+        False,
+        DARK,
     )
 
     # 5. Attack pipeline
@@ -466,6 +519,12 @@ def main():
     # 9. Main result
     slide = new_slide(prs)
     add_header(slide, "EVALUATION", "The main result reproduces", "Section 4.1", 9)
+    add_context(
+        slide,
+        "Main reproduction: train WaNet all-to-one on four datasets, then measure clean accuracy, attack success rate, and noise accuracy.",
+        "Reports clean/attack/noise on MNIST, CIFAR-10, GTSRB, and CelebA with k=4, s=0.5, poison rate 0.1, noise rate 0.2.",
+        "Released checkpoints evaluated with our code, plus 3-seed training runs on MNIST, CIFAR-10, and GTSRB (100–200 epochs).",
+    )
     add_table(
         slide,
         [
@@ -476,9 +535,9 @@ def main():
             ["CelebA", "79.01", "99.04", "77.60", "78.99 / 99.33"],
         ],
         0.75,
-        1.72,
+        2.72,
         11.8,
-        2.45,
+        2.25,
         [2.8, 1.9, 1.9, 2.2, 3.0],
         14,
     )
@@ -487,7 +546,7 @@ def main():
         [
             (
                 "Clean and attack:",
-                " within 0.3 pp on all four datasets; 3-seed std ≤ 0.28.",
+                " within 0.3 pp on all four datasets; 3-seed std ≤ 0.28 among our runs.",
             ),
             (
                 "Noise accuracy:",
@@ -499,15 +558,21 @@ def main():
             ),
         ],
         0.75,
-        4.55,
+        5.18,
         11.8,
-        1.9,
-        16,
+        1.7,
+        15,
     )
 
     # 10. Defenses
     slide = new_slide(prs)
     add_header(slide, "EVALUATION", "Defenses: real but fragile", "Section 4.2", 10)
+    add_context(
+        slide,
+        "Defense evaluation: attack the backdoored models with Neural Cleanse, STRIP, and Fine-Pruning, and check whether each defense detects or removes the trigger.",
+        "Claims WaNet evades all three: Neural Cleanse anomaly index < 2, STRIP entropy overlap, and pruning that destroys clean accuracy before ASR.",
+        "Neural Cleanse on official MNIST/CIFAR-10, our CIFAR-10, and a no-noise model; STRIP and Fine-Pruning on MNIST and CIFAR-10.",
+    )
     add_bullets(
         slide,
         [
@@ -529,16 +594,22 @@ def main():
             ),
         ],
         0.75,
-        1.82,
+        2.72,
         5.55,
-        4.9,
-        16,
+        4.2,
+        15,
     )
-    add_picture(slide, SLIDE_FIG / "nc_bars.png", 6.55, 2.15, 6.05, "Neural Cleanse Anomaly Index (threshold 2).")
+    add_picture(slide, SLIDE_FIG / "nc_bars.png", 6.55, 2.78, 6.05, "Neural Cleanse Anomaly Index (threshold 2).")
 
     # 11. Noise-mode ablation
     slide = new_slide(prs)
     add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Section 4.3", 11)
+    add_context(
+        slide,
+        "Ablation: retrain CIFAR-10 with the noise rate set to zero, changing nothing else.",
+        "Argues noise mode prevents shortcut learning: without it, the model learns pixel artifacts and becomes detectable.",
+        "Same 200-epoch training with and without noise mode; compare accuracy, noise accuracy, and Neural Cleanse.",
+    )
     add_bullets(
         slide,
         [
@@ -560,15 +631,21 @@ def main():
             ),
         ],
         0.75,
-        1.82,
+        2.72,
         11.83,
-        4.9,
-        19,
+        4.2,
+        18,
     )
 
     # 12. V1
     slide = new_slide(prs)
     add_header(slide, "EVALUATION", "A weaker attacker still works", "Section 5.1", 12)
+    add_context(
+        slide,
+        "Threat-model variation V1 (data-only attacker): give the victim a fixed poisoned dataset; the victim trains an unknown architecture with standard augmentation.",
+        "Assumes the attacker controls the full training process and knows the architecture; V1 relaxes both.",
+        "Four victim architectures trained on the same poisoned CIFAR-10 set; report clean accuracy and ASR.",
+    )
     add_table(
         slide,
         [
@@ -579,9 +656,9 @@ def main():
             ["MobileNetV2", "85.21", "62.39"],
         ],
         0.75,
-        1.72,
+        2.72,
         5.3,
-        2.45,
+        2.25,
         [2.5, 1.4, 1.4],
         14,
     )
@@ -589,24 +666,30 @@ def main():
         slide,
         [
             (
-                "Data-only attacker:",
-                " a fixed poisoned dataset; the victim trains an unknown architecture with standard augmentation.",
-            ),
-            (
                 "Reading:",
                 " residual networks survive; MobileNetV2 is a failure case (clean 85.21, hyperparameters tuned for PreActResNet18).",
             ),
+            (
+                "Why MobileNetV2 fails:",
+                " lower capacity and hyperparameters tuned for PreActResNet18; the attack is not fully architecture-independent.",
+            ),
         ],
         6.55,
-        1.82,
+        2.78,
         6.05,
-        4.8,
+        4.2,
         16,
     )
 
     # 13. V2
     slide = new_slide(prs)
     add_header(slide, "EVALUATION", "A tighter budget still works", "Section 5.2", 13)
+    add_context(
+        slide,
+        "Threat-model variation V2 (tighter budget): reduce the poisoning rate and warp strength, then retrain CIFAR-10.",
+        "Reports ablations of warp strength s and grid size k; the poisoning rate is fixed at 0.1.",
+        "One run per setting: poisoning rate 0.1 → 0.01 and s 0.5 → 0.25, with everything else fixed.",
+    )
     add_bullets(
         slide,
         [
@@ -624,16 +707,22 @@ def main():
             ),
         ],
         0.75,
-        1.82,
+        2.72,
         5.55,
-        4.9,
-        18,
+        4.2,
+        17,
     )
-    add_picture(slide, SLIDE_FIG / "v2_budget.png", 6.55, 2.25, 6.05, "ASR vs. poisoning rate and warp strength (CIFAR-10).")
+    add_picture(slide, SLIDE_FIG / "v2_budget.png", 6.55, 2.85, 6.05, "ASR vs. poisoning rate and warp strength (CIFAR-10).")
 
     # 14. Real world
     slide = new_slide(prs)
     add_header(slide, "EVALUATION", "Does it survive real practice?", "Section 6", 14)
+    add_context(
+        slide,
+        "Deployment stress test: pass triggered images through benign transforms and deployment steps, then measure how much ASR survives.",
+        "Reports a physical screen-recapture study (98% clean / 96% ASR) but no JPEG, resize, fine-tuning, or quantization study.",
+        "Simulated capture pipeline, JPEG-50/resize/blur, clean fine-tuning, and INT8/TorchScript export.",
+    )
     add_bullets(
         slide,
         [
@@ -655,12 +744,12 @@ def main():
             ),
         ],
         0.75,
-        1.82,
+        2.72,
         5.55,
-        4.9,
-        16,
+        4.2,
+        15,
     )
-    add_picture(slide, SLIDE_FIG / "realworld_asr.png", 6.55, 2.05, 6.05, "ASR under a display/capture pipeline and JPEG-50.")
+    add_picture(slide, SLIDE_FIG / "realworld_asr.png", 6.55, 2.85, 6.05, "ASR under a display/capture pipeline and JPEG-50.")
 
     # 15. Assessment
     slide = new_slide(prs)
