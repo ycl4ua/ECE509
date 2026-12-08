@@ -59,7 +59,7 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
       mismatches.
 - [x] Final report (`report/report.pdf`, compiled from `report/report.tex`).
 - [x] Presentation slides (`slides/WaNet_Seminar.pptx`, paper-seminar
-      template; 13 main + 5 backup; PDF export in
+      template; 12 main + 6 backup; PDF export in
       `slides/WaNet_Seminar.pdf`).
 - [x] Demo notebook (`demo/wanet_demo.ipynb`, optional/encouraged): clean vs
       warped predictions and the JPEG-50 ASR drop, using the released checkpoint.
@@ -139,7 +139,7 @@ The Full mode takes many GPU-hours; see `docs/compute.md` for the estimate.
 ## Presentation
 
 `slides/WaNet_Seminar.pptx` is the final 12-minute deck in the paper-seminar
-template (13 main slides + 5 backup slides);
+template (12 main slides + 6 backup slides);
 `slides/WaNet_Seminar.pdf` is a PDF export for backup. Rebuild the PPTX with
 `python slides/make_seminar_ppt.py`. See `slides/README.md`.
 
