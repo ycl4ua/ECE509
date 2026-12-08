@@ -5,7 +5,7 @@
 `WaNet_Seminar.pptx` is the final 12-minute deck in the paper-seminar
 template used by the reference deck: 16:9, Calibri, a small gray section label,
 a 27 pt navy title, 19 pt body bullets with bold lead-ins, and a bottom-right
-page number. It has 12 main slides plus 6 backup slides.
+page number. It has 14 main slides plus 5 backup slides.
 
 `WaNet_Seminar.pdf` is a PDF export for backup/projector safety.
 
@@ -20,8 +20,9 @@ and export to PDF if needed.
 
 ## Structure
 
-- Slides 1–12: title, introduction, background, methodology setup, main
-  result, defenses, noise mode, V1, V2, real-world transfer, strengths,
-  weaknesses.
-- Slides 13–18: backup — claims table, assumptions/discrepancies, per-seed
-  numbers and compute, defense details, re-implementation cross-check.
+- Slides 1–14: title, introduction (backdoor basics), WaNet's warping idea,
+  training/testing pipeline, noise mode, threat model and paper claims,
+  reproduction setup, main result, defenses, noise-mode ablation, V1, V2,
+  real-world transfer, strengths and limitations.
+- Slides 15–19: backup — claims and status (2 pages),
+  assumptions/discrepancies, per-seed numbers and compute, defense details.
