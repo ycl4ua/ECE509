@@ -498,11 +498,7 @@ def main():
             ),
             (
                 "Training:",
-                " SGD, lr 0.01, batch 128, 200 epochs (100 for MNIST); poisoning rate 0.1, noise rate 0.2, s=0.5, k=4; target 0.",
-            ),
-            (
-                "Metrics:",
-                " clean accuracy, attack success rate, and noise accuracy; Neural Cleanse Anomaly Index, STRIP entropy, Fine-Pruning curves.",
+                " SGD, lr 0.01, batch 128, 200 epochs (100 for MNIST); poison rate 0.1, noise rate 0.2, s=0.5, k=4; target 0.",
             ),
             (
                 "Compute:",
@@ -511,9 +507,44 @@ def main():
         ],
         0.75,
         1.82,
-        11.83,
+        5.35,
         4.9,
-        18,
+        15,
+    )
+    add_text(slide, "Metrics — what each number means", 6.45, 1.76, 6.13, 0.3, 15, True, NAVY)
+    add_bullets(
+        slide,
+        [
+            (
+                "Clean accuracy:",
+                " share of clean test images classified correctly; the model's normal utility.",
+            ),
+            (
+                "ASR (attack success rate):",
+                " share of triggered test images classified as the attacker's target label; how reliably the backdoor fires.",
+            ),
+            (
+                "Noise accuracy:",
+                " accuracy on randomly warped images that keep their clean labels; high means the model treats random warps as benign variation.",
+            ),
+            (
+                "Neural Cleanse anomaly index:",
+                " how much the smallest reverse-engineered trigger stands out; below 2 means no anomaly (passes).",
+            ),
+            (
+                "STRIP entropy:",
+                " prediction entropy after superimposing inputs; overlapping clean and backdoor scores mean the defense cannot separate them.",
+            ),
+            (
+                "Fine-Pruning:",
+                " clean accuracy vs. ASR as filters are pruned; a defense works only if ASR collapses before accuracy.",
+            ),
+        ],
+        6.45,
+        2.12,
+        6.13,
+        4.6,
+        13,
     )
 
     # 9. Main result
@@ -522,13 +553,13 @@ def main():
     add_context(
         slide,
         "Main reproduction: train WaNet all-to-one on four datasets, then measure clean accuracy, attack success rate, and noise accuracy.",
-        "Reports clean/attack/noise on MNIST, CIFAR-10, GTSRB, and CelebA with k=4, s=0.5, poison rate 0.1, noise rate 0.2.",
+        "Reports clean accuracy, ASR, and noise accuracy on MNIST, CIFAR-10, GTSRB, and CelebA with k=4, s=0.5, poison 0.1, noise 0.2.",
         "Released checkpoints evaluated with our code, plus 3-seed training runs on MNIST, CIFAR-10, and GTSRB (100–200 epochs).",
     )
     add_table(
         slide,
         [
-            ["Dataset", "Clean", "Attack", "Noise", "Paper (C / A)"],
+            ["Dataset", "Clean acc.", "ASR", "Noise acc.", "Paper (clean / ASR)"],
             ["MNIST", "99.52", "99.86", "98.4–98.5", "99.52 / 99.86"],
             ["CIFAR-10", "94.14", "99.55", "92.1–92.3", "94.15 / 99.55"],
             ["GTSRB", "98.99", "98.96", "99.03", "98.97 / 98.78"],
@@ -545,7 +576,7 @@ def main():
         slide,
         [
             (
-                "Clean and attack:",
+                "Clean accuracy and ASR:",
                 " within 0.3 pp on all four datasets; 3-seed std ≤ 0.28 among our runs.",
             ),
             (
@@ -554,7 +585,7 @@ def main():
             ),
             (
                 "GTSRB discrepancy:",
-                " paper 98.78 attack vs. README 99.33; ours 98.96.",
+                " paper 98.78 ASR vs. README 99.33; ours 98.96.",
             ),
         ],
         0.75,
@@ -590,7 +621,7 @@ def main():
             ),
             (
                 "Fine-Pruning:",
-                " clean 9.89 vs. attack 99.98 at 63/64 filters.",
+                " clean accuracy 9.89 vs. ASR 99.98 at 63/64 filters.",
             ),
         ],
         0.75,
@@ -608,22 +639,22 @@ def main():
         slide,
         "Ablation: retrain CIFAR-10 with the noise rate set to zero, changing nothing else.",
         "Argues noise mode prevents shortcut learning: without it, the model learns pixel artifacts and becomes detectable.",
-        "Same 200-epoch training with and without noise mode; compare accuracy, noise accuracy, and Neural Cleanse.",
+        "Same 200-epoch training with and without noise mode; compare clean accuracy, ASR, noise accuracy, and Neural Cleanse.",
     )
     add_bullets(
         slide,
         [
             (
                 "With noise mode:",
-                " clean 94.23 / attack 99.53 / noise 92.22.",
+                " clean acc. 94.23 / ASR 99.53 / noise acc. 92.22.",
             ),
             (
                 "Without noise mode:",
-                " clean 94.53 / attack 99.73 / noise 75.24.",
+                " clean acc. 94.53 / ASR 99.73 / noise acc. 75.24.",
             ),
             (
                 "Reading:",
-                " clean and attack are unchanged; noise accuracy drops 17 pp; Neural Cleanse goes from 0.89 to 5.14.",
+                " clean accuracy and ASR are unchanged; noise accuracy drops 17 pp; Neural Cleanse goes from 0.89 to 5.14.",
             ),
             (
                 "Why it matters:",
@@ -649,7 +680,7 @@ def main():
     add_table(
         slide,
         [
-            ["Victim", "Clean", "ASR"],
+            ["Victim", "Clean acc.", "ASR"],
             ["PreActResNet18", "93.96", "97.01"],
             ["ResNet18", "93.78", "96.16"],
             ["VGG16", "92.29", "90.02"],
@@ -667,7 +698,7 @@ def main():
         [
             (
                 "Reading:",
-                " residual networks survive; MobileNetV2 is a failure case (clean 85.21, hyperparameters tuned for PreActResNet18).",
+                " residual networks survive; MobileNetV2 is a failure case (clean accuracy 85.21, hyperparameters tuned for PreActResNet18).",
             ),
             (
                 "Why MobileNetV2 fails:",
