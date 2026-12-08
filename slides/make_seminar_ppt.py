@@ -250,34 +250,68 @@ def main():
     )
     add_picture(slide, FIG / "trigger_cifar10.png", 6.55, 2.55, 6.05, "Clean / warped / residual (CIFAR-10).")
 
-    # 4. System design
+    # 4. Methodology: setup
     slide = new_slide(prs)
-    add_header(slide, "SYSTEM DESIGN", "From paper to pixel-identical code", "Section 3", 4)
+    add_header(slide, "METHODOLOGY", "Reproduction setup", "Section 3.1", 4)
+    add_bullets(
+        slide,
+        [
+            (
+                "Scope:",
+                " WaNet all-to-one; four released checkpoints; three seeds on MNIST, CIFAR-10, and GTSRB.",
+            ),
+            (
+                "Models and data:",
+                " NetC_MNIST for MNIST; PreActResNet18 for CIFAR-10 and GTSRB; 32×32 inputs; CelebA at 64×64.",
+            ),
+            (
+                "Training:",
+                " SGD, lr 0.01, batch 128, 200 epochs (100 for MNIST); poisoning rate 0.1, noise rate 0.2, s=0.5, k=4; target 0.",
+            ),
+            (
+                "Metrics:",
+                " clean accuracy, attack success rate, and noise accuracy; Neural Cleanse Anomaly Index, STRIP entropy, Fine-Pruning curves.",
+            ),
+            (
+                "Compute:",
+                " 47 GPU-hours on one RTX 4070 Laptop (8 GB).",
+            ),
+        ],
+        0.75,
+        1.82,
+        11.83,
+        4.9,
+        18,
+    )
+
+    # 5. Methodology: re-implementation and cross-check
+    slide = new_slide(prs)
+    add_header(slide, "METHODOLOGY", "Re-implementation and cross-check", "Section 3.2", 5)
     add_bullets(
         slide,
         [
             (
                 "Independent implementation:",
-                " warping field, poisoning, noise mode, training, and evaluation in PyTorch 2.2.2.",
+                " our own warping field, poisoning, noise mode, training, and evaluation in PyTorch 2.2.2.",
             ),
             (
-                "Cross-check:",
-                " triggered and poisoned images have max diff 0.0; 0/256 label mismatches; the identity grid differs by 3e-8.",
+                "Why cross-check:",
+                " Track A requires a re-implementation, not just running the official code; we need evidence that ours is correct.",
             ),
             (
-                "Protocol:",
-                " 4 datasets with released checkpoints; 3 seeds on MNIST, CIFAR-10, and GTSRB; 47 GPU-hours on one RTX 4070 Laptop.",
+                "What we compared:",
+                " trigger images, poisoned batches, and labels, using the released CIFAR-10 grids and the same seed.",
             ),
             (
-                "Not a wrapper:",
-                " the official code is used only as a reference for cross-checking.",
+                "Result:",
+                " max diff 0.0 on triggered and poisoned images; 0/256 label mismatches; the identity grid differs by 3e-8.",
             ),
         ],
         0.75,
         1.82,
         6.0,
         4.9,
-        18,
+        17,
     )
     add_table(
         slide,
@@ -289,7 +323,7 @@ def main():
             ["Identity grid", "3e-8"],
         ],
         7.2,
-        2.2,
+        2.0,
         5.3,
         2.6,
         [3.2, 2.1],
@@ -297,11 +331,11 @@ def main():
     )
     add_text(
         slide,
-        "Pixel-wise agreement with the official code path.",
+        "Pixel-wise agreement with the official code path; not a wrapper.",
         7.2,
-        5.05,
+        4.85,
         5.3,
-        0.3,
+        0.6,
         9.5,
         False,
         GRAY,
@@ -309,7 +343,7 @@ def main():
 
     # 5. Main result
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "The main result reproduces", "Section 4.1", 5)
+    add_header(slide, "EVALUATION", "The main result reproduces", "Section 4.1", 6)
     add_table(
         slide,
         [
@@ -351,7 +385,7 @@ def main():
 
     # 6. Defenses
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Defenses: real but fragile", "Section 4.2", 6)
+    add_header(slide, "EVALUATION", "Defenses: real but fragile", "Section 4.2", 7)
     add_bullets(
         slide,
         [
@@ -382,7 +416,7 @@ def main():
 
     # 7. Noise mode
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Section 4.3", 7)
+    add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Section 4.3", 8)
     add_bullets(
         slide,
         [
@@ -412,7 +446,7 @@ def main():
 
     # 8. V1
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A weaker attacker still works", "Section 5.1", 8)
+    add_header(slide, "EVALUATION", "A weaker attacker still works", "Section 5.1", 9)
     add_table(
         slide,
         [
@@ -450,7 +484,7 @@ def main():
 
     # 9. V2
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A tighter budget still works", "Section 5.2", 9)
+    add_header(slide, "EVALUATION", "A tighter budget still works", "Section 5.2", 10)
     add_bullets(
         slide,
         [
@@ -477,7 +511,7 @@ def main():
 
     # 10. Real world
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Does it survive real practice?", "Section 6", 10)
+    add_header(slide, "EVALUATION", "Does it survive real practice?", "Section 6", 11)
     add_bullets(
         slide,
         [
@@ -508,7 +542,7 @@ def main():
 
     # 11. Strengths
     slide = new_slide(prs)
-    add_header(slide, "ASSESSMENT", "Strengths", "Section 7", 11)
+    add_header(slide, "ASSESSMENT", "Strengths", "Section 7", 12)
     add_bullets(
         slide,
         [
@@ -538,7 +572,7 @@ def main():
 
     # 12. Weaknesses
     slide = new_slide(prs)
-    add_header(slide, "ASSESSMENT", "Weaknesses and what remains", "Section 8", 12)
+    add_header(slide, "ASSESSMENT", "Weaknesses and what remains", "Section 8", 13)
     add_bullets(
         slide,
         [
@@ -572,7 +606,7 @@ def main():
 
     # 13. Backup: claims 1
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Claims and status (1/2)", "Backup", 13)
+    add_header(slide, "BACKUP", "Claims and status (1/2)", "Backup", 14)
     add_table(
         slide,
         [
@@ -596,7 +630,7 @@ def main():
 
     # 14. Backup: claims 2
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Claims and status (2/2)", "Backup", 14)
+    add_header(slide, "BACKUP", "Claims and status (2/2)", "Backup", 15)
     add_table(
         slide,
         [
@@ -619,7 +653,7 @@ def main():
 
     # 15. Backup: assumptions
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Assumptions and discrepancies", "Backup", 15)
+    add_header(slide, "BACKUP", "Assumptions and discrepancies", "Backup", 16)
     add_bullets(
         slide,
         [
@@ -653,7 +687,7 @@ def main():
 
     # 16. Backup: per-seed and compute
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Per-seed numbers and compute", "Backup", 16)
+    add_header(slide, "BACKUP", "Per-seed numbers and compute", "Backup", 17)
     add_table(
         slide,
         [
@@ -687,7 +721,7 @@ def main():
 
     # 17. Backup: defense details
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Defense details", "Backup", 17)
+    add_header(slide, "BACKUP", "Defense details", "Backup", 18)
     add_picture(slide, FIG / "fine_pruning_cifar10.png", 0.75, 1.95, 5.85, "Fine-Pruning: clean collapses before attack.")
     add_picture(slide, FIG / "strip_cifar10.png", 6.85, 1.95, 5.85, "STRIP: clean and backdoor entropies overlap.")
 
