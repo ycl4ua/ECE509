@@ -606,9 +606,70 @@ def main():
         NAVY,
     )
 
-    # 10. Defenses
+    # 10. Defense methods
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Defenses: the paper's claims reproduce", "Paper §4.4", 10)
+    add_header(slide, "BACKGROUND", "How the three defenses work", "Paper §4.4", 10)
+
+    add_text(slide, "Neural Cleanse", 0.75, 1.74, 3.7, 0.35, 16, True, NAVY)
+    add_bullets(
+        slide,
+        [
+            ("Idea:", " reverse-engineer a minimal mask/pattern for every class."),
+            ("Signal:", " the backdoor target needs a much smaller trigger; the anomaly index measures the outlier."),
+            ("Verdict:", " anomaly index below 2 = no backdoor detected."),
+        ],
+        0.75,
+        2.16,
+        3.7,
+        3.7,
+        13.5,
+    )
+
+    add_text(slide, "STRIP", 4.82, 1.74, 3.7, 0.35, 16, True, NAVY)
+    add_bullets(
+        slide,
+        [
+            ("Idea:", " superimpose each input with random clean images and measure prediction entropy."),
+            ("Signal:", " a real trigger keeps the prediction stable; backdoor entropy stays low."),
+            ("Verdict:", " overlapping clean/backdoor entropy = STRIP cannot separate them."),
+        ],
+        4.82,
+        2.16,
+        3.7,
+        3.7,
+        13.5,
+    )
+
+    add_text(slide, "Fine-Pruning", 8.89, 1.74, 3.7, 0.35, 16, True, NAVY)
+    add_bullets(
+        slide,
+        [
+            ("Idea:", " rank filters by activation on clean data and prune them one by one."),
+            ("Signal:", " a robust backdoor keeps ASR high while clean accuracy collapses."),
+            ("Verdict:", " pruning cannot remove it without destroying utility."),
+        ],
+        8.89,
+        2.16,
+        3.7,
+        3.7,
+        13.5,
+    )
+
+    add_text(
+        slide,
+        "Paper claim: WaNet evades all three. We run the official implementations with default settings (next page).",
+        0.75,
+        6.20,
+        11.83,
+        0.5,
+        15,
+        True,
+        NAVY,
+    )
+
+    # 11. Defenses
+    slide = new_slide(prs)
+    add_header(slide, "EVALUATION", "Defenses: the paper's claims reproduce", "Paper §4.4", 11)
     add_context(
         slide,
         "Defense evaluation: run the paper's three defenses against the official backdoored models.",
@@ -650,9 +711,9 @@ def main():
         NAVY,
     )
 
-    # 11. Noise-mode ablation
+    # 12. Noise-mode ablation
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Paper §4.6", 11)
+    add_header(slide, "EVALUATION", "Noise mode is the mechanism", "Paper §4.6", 12)
     add_context(
         slide,
         "Ablation: retrain CIFAR-10 with the noise rate set to zero, changing nothing else.",
@@ -697,9 +758,9 @@ def main():
         NAVY,
     )
 
-    # 12. Tighter budget
+    # 13. Tighter budget
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "A tighter budget still works", "Extension · Budget", 12)
+    add_header(slide, "EVALUATION", "A tighter budget still works", "Extension · Budget", 13)
     add_context(
         slide,
         "Tighter budget: reduce the poisoning rate and warp strength, then retrain CIFAR-10.",
@@ -741,9 +802,9 @@ def main():
         NAVY,
     )
 
-    # 13. Real world
+    # 14. Real world
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Does it survive real practice?", "Extension · Deployment", 13)
+    add_header(slide, "EVALUATION", "Does it survive real practice?", "Extension · Deployment", 14)
     add_context(
         slide,
         "Deployment stress test: apply benign transforms and deployment steps to triggered images, then measure how much ASR survives.",
@@ -796,9 +857,9 @@ def main():
         NAVY,
     )
 
-    # 14. Assessment
+    # 15. Assessment
     slide = new_slide(prs)
-    add_header(slide, "ASSESSMENT", "What holds, what is limited", "Conclusion", 14)
+    add_header(slide, "ASSESSMENT", "What holds, what is limited", "Conclusion", 15)
     add_text(slide, "Strengths", 0.75, 1.72, 5.7, 0.35, 18, True, NAVY)
     add_bullets(
         slide,
@@ -841,9 +902,9 @@ def main():
         NAVY,
     )
 
-    # 15. Backup: claims 1
+    # 16. Backup: claims 1
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Claims and status (1/2)", "Backup", 15)
+    add_header(slide, "BACKUP", "Claims and status (1/2)", "Backup", 16)
     add_table(
         slide,
         [
@@ -865,9 +926,9 @@ def main():
         11,
     )
 
-    # 16. Backup: claims 2
+    # 17. Backup: claims 2
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Claims and status (2/2)", "Backup", 16)
+    add_header(slide, "BACKUP", "Claims and status (2/2)", "Backup", 17)
     add_table(
         slide,
         [
@@ -888,9 +949,9 @@ def main():
         11,
     )
 
-    # 17. Backup: assumptions
+    # 18. Backup: assumptions
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Assumptions and discrepancies", "Backup", 17)
+    add_header(slide, "BACKUP", "Assumptions and discrepancies", "Backup", 18)
     add_bullets(
         slide,
         [
@@ -922,9 +983,9 @@ def main():
         16,
     )
 
-    # 18. Backup: per-seed and compute
+    # 19. Backup: per-seed and compute
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Per-seed numbers and compute", "Backup", 18)
+    add_header(slide, "BACKUP", "Per-seed numbers and compute", "Backup", 19)
     add_table(
         slide,
         [
@@ -956,9 +1017,9 @@ def main():
         15,
     )
 
-    # 19. Backup: defense details
+    # 20. Backup: defense details
     slide = new_slide(prs)
-    add_header(slide, "BACKUP", "Defense details", "Backup", 19)
+    add_header(slide, "BACKUP", "Defense details", "Backup", 20)
     add_picture(slide, FIG / "fine_pruning_cifar10.png", 0.75, 1.95, 5.85, "Fine-Pruning: clean collapses before attack.")
     add_picture(slide, FIG / "strip_cifar10.png", 6.85, 1.95, 5.85, "STRIP: clean and backdoor entropies overlap.")
 
