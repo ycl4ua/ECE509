@@ -811,22 +811,22 @@ def main():
         slide,
         "Deployment stress test: apply benign transforms and deployment steps to triggered images, then measure how much ASR survives.",
         "Only a physical screen-recapture study (98% clean / 96% ASR); no JPEG, resize, fine-tuning, or quantization study.",
-        "Simulated display/capture proxy: resize 32→128, JPEG-75, blur σ=0.5, color shift, resize back; plus JPEG-50, resize-24, fine-tuning, INT8/TorchScript.",
+        "Simulated screenshot proxy: resize 32→128 + JPEG-75 + blur σ=0.5 + color shift + resize back; standalone JPEG-75/JPEG-50 and blur isolate each step.",
     )
     add_bullets(
         slide,
         [
             (
                 "Pipeline:",
-                " the screenshot proxy is a harsher digital stand-in for the paper's camera capture; JPEG-50 and resize-24 isolate compression and resampling.",
+                " the screenshot proxy is a harsher digital stand-in for the paper's camera capture; standalone JPEG-75, JPEG-50, and blur isolate each step.",
             ),
             (
-                "Results:",
-                " GTSRB 98.9→29.2, CIFAR-10 99.5→60.9; JPEG-50 4.8/15.0; resize-24 72.5; blur ≈100.",
+                "Results (GTSRB / CIFAR-10):",
+                " screenshot 29.2 / 60.9; JPEG-75 6.7 / 21.2; JPEG-50 4.8 / 15.0; blur ≈100 / 100.",
             ),
             (
-                "Deployment:",
-                " clean fine-tuning (20% data, 10 epochs) leaves ASR 83.1/84.3; INT8 and TorchScript leave ≈99%/98.9%.",
+                "Deployment steps:",
+                " clean fine-tuning (20% data, 10 epochs) leaves ASR 83.1 / 84.3; INT8 and TorchScript leave ≈99% / 98.9%.",
             ),
             (
                 "Reading:",
@@ -845,7 +845,7 @@ def main():
         6.55,
         2.85,
         6.05,
-        "Screenshot = resize 32→128 + JPEG-75 + blur + color shift + resize back.",
+        "Screenshot = resize 32→128 + JPEG-75 + blur + color shift + resize back; JPEG-75/50 standalone; blur σ=0.5.",
     )
     add_text(
         slide,
