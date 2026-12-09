@@ -855,7 +855,7 @@ def main():
             ["C5", "All-to-all", "95.90 / 93.36 / 98.31 / 78.58", "CIFAR 93.40, MNIST 98.73, GTSRB 98.05 (P)"],
             ["C6", "Noise mode needed for NC evasion", "without noise, NC detects", "no-noise 4.43 vs. official 1.13 (R)"],
             ["C7", "Passes Neural Cleanse", "Anom. index < 2", "MNIST 1.00; CIFAR-10 1.13 (R)"],
-            ["C8", "Passes Fine-Pruning", "no clean/attack gap", "MNIST 9.89 / 99.98 at 63/64; CIFAR same trend (R)"],
+            ["C8", "Passes Fine-Pruning", "no clean/attack gap", "MNIST 9.89 / 99.98 at 63/64; CIFAR 56.59 / 99.89 at 504/512 (R)"],
         ],
         0.75,
         1.72,

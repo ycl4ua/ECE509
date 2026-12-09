@@ -30,7 +30,7 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
       the distributions overlap, consistent with the paper's "STRIP fails".
 - [x] Fine-Pruning (official code, full sweep): MNIST clean accuracy collapses
       from 99.52 to 9.89 while ASR stays ~99.98 at 63/64 pruned filters;
-      CIFAR-10 shows the same clean-collapses-first trend.
+      CIFAR-10 gives clean 56.59 / ASR 99.89 at 504/512.
 - [x] Main training runs: CIFAR-10 seeds 0–2 (200 epochs) mean 94.37±0.16 /
       99.63±0.19 / 92.18±0.08; MNIST seeds 0–2 (100 epochs) mean 99.24±0.03 /
       99.04±0.23 / 98.76±0.17; GTSRB seeds 0–2 (200 epochs) mean 98.80±0.28 /

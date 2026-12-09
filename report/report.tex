@@ -229,7 +229,7 @@ C4 & CelebA all-to-one & 78.99/99.33/76.74 & 79.01/99.04/77.60 (R) \\
 C5 & All-to-all & 95.90/93.36/98.31/78.58 & CIFAR 93.40, MNIST 98.73, GTSRB 98.05 (P) \\
 C6 & Noise mode needed for NC evasion & without noise, NC detects & no-noise 4.43 vs official 1.13 (R) \\
 C7 & Passes Neural Cleanse & AI $<2$ & MNIST 1.00; CIFAR-10 1.13 (R) \\
-C8 & Passes Fine-Pruning & no clean/attack gap & MNIST 9.89/99.98 at 63/64; CIFAR same trend (R) \\
+C8 & Passes Fine-Pruning & no clean/attack gap & MNIST 9.89/99.98 at 63/64; CIFAR 56.59/99.89 at 504/512 (R) \\
 C9 & Passes STRIP & entropy overlap & MNIST 2.67/2.70; CIFAR 2.33/2.31 (R) \\
 C10 & Human study & 28.0\% vs $\le$7.7\% & not reproduced (N) \\
 C11 & Physical attack & 98\%/96\% & not reproduced (N) \\
@@ -282,8 +282,9 @@ with the paper's claim that STRIP fails against WaNet.
 
 \textbf{Fine-Pruning~\cite{liu2018finepruning}.} On MNIST, the full 64-filter
 sweep gives clean/ASR 35.42/100.00 at 56 pruned filters and 9.89/99.98 at
-63/64; clean accuracy collapses before ASR. The CIFAR-10 full sweep shows the
-same trend. Pruning cannot remove the backdoor without destroying utility.
+63/64; clean accuracy collapses before ASR. On CIFAR-10, 504/512 gives clean
+56.59/ASR 99.89 and 511/512 gives 18.02/88.53, the same trend. Pruning cannot
+remove the backdoor without destroying utility.
 Fig.~\ref{fig:defenses} summarizes the CIFAR-10 defense results.
 
 \begin{figure}[t]

@@ -147,8 +147,9 @@ for reference but are not used for the reported numbers.
   separate backdoor inputs. Consistent with the paper.
 - **Fine-Pruning (MNIST, full sweep):** clean/ASR at 0, 32, 56, 63 filters:
   (99.52, 99.86), (98.10, 99.74), (35.42, 100.00), (9.89, 99.98). Clean
-  utility collapses before ASR, consistent with the paper. The CIFAR-10 full
-  sweep is running; the earlier sampled sweep showed the same trend.
+  utility collapses before ASR, consistent with the paper. On CIFAR-10, the
+  full sweep gives clean/ASR 56.59/99.89 at 504/512 and 18.02/88.53 at
+  511/512, the same clean-collapses-first trend.
 
 ## 12. Not reproduced (optional)
 

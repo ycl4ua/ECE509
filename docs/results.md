@@ -64,9 +64,15 @@ MNIST (prune `layer3.conv1` filters, no fine-tuning, full 64-filter sweep):
 | 56 / 64 | 35.42 | 100.00 |
 | 63 / 64 | 9.89 | 99.98 |
 
-CIFAR-10 (prune `layer4[1].conv2` filters, full 512-filter sweep): the
-official sweep is running; the earlier sampled run showed the same trend
-(clean collapses before ASR).
+CIFAR-10 (prune `layer4[1].conv2` filters, full 512-filter sweep):
+
+| Filters pruned | Clean | Attack (ASR) |
+|---:|---:|---:|
+| 0 / 512 | 94.15 | 99.55 |
+| 392 / 512 | 92.10 | 99.95 |
+| 448 / 512 | 84.28 | 99.96 |
+| 504 / 512 | 56.59 | 99.89 |
+| 511 / 512 | 18.02 | 88.53 |
 
 Consistent with the paper: clean accuracy collapses before the attack
 accuracy does, so pruning cannot mitigate the backdoor without destroying
