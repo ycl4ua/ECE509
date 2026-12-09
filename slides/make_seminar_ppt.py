@@ -629,9 +629,9 @@ def main():
     add_bullets(
         slide,
         [
-            ("Idea:", " superimpose each input with random clean images and measure prediction entropy."),
-            ("Signal:", " a real trigger keeps the prediction stable; backdoor entropy stays low."),
-            ("Verdict:", " overlapping clean/backdoor entropy = STRIP cannot separate them."),
+            ("Idea:", " blend each input with clean images from different classes and measure prediction entropy."),
+            ("Alarm rule:", " a persistent prediction (low entropy) is flagged as backdoored."),
+            ("WaNet result:", " the perturbation breaks the warp, so clean and backdoor entropies overlap — no alarm."),
         ],
         4.82,
         2.16,
