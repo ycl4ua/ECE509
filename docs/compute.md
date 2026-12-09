@@ -58,4 +58,5 @@ bottleneck for the course schedule.
 - GTSRB all-to-all: ~3.3 GPU-hours.
 - Earlier main, ablation, and defense runs: ~11 GPU-hours.
 - Evaluation, robustness, and cross-check scripts: ~2 GPU-hours.
-- Total: roughly 47 GPU-hours on the RTX 4070 Laptop.
+- Official defense sweeps (NC/STRIP/FP with the official code): ~3 GPU-hours.
+- Total: roughly 50 GPU-hours on the RTX 4070 Laptop.

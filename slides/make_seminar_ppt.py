@@ -502,7 +502,7 @@ def main():
             ),
             (
                 "Compute:",
-                " 47 GPU-hours on one RTX 4070 Laptop (8 GB).",
+                " ~50 GPU-hours on one RTX 4070 Laptop (8 GB).",
             ),
         ],
         0.75,
@@ -867,7 +867,7 @@ def main():
             ("Exact reproduction:", " independent, 4 datasets within 0.3 pp; 3 seeds."),
             ("Defense reproduction:", " Neural Cleanse passes on both official checkpoints (1.00 / 1.13); noise mode is the mechanism."),
             ("Deployment study:", " simulated capture/JPEG vs. fine-tuning and quantization; a practical takeaway."),
-            ("Artifact:", " one-command reproduction, 47 GPU-hours."),
+            ("Artifact:", " one-command reproduction, ~50 GPU-hours."),
         ],
         0.75,
         2.15,
@@ -975,6 +975,10 @@ def main():
                 "Environment:",
                 " the official code pins torch 1.5.0, which cannot run on the RTX 4070 (Ada); we use torch 2.2.2+cu121 and document every patch.",
             ),
+            (
+                "Defenses:",
+                " the paper does not specify defense budgets; we use the official implementations and default settings, with documented Windows patches.",
+            ),
         ],
         0.75,
         1.82,
@@ -1004,11 +1008,12 @@ def main():
     add_bullets(
         slide,
         [
-            ("Total compute:", " 47 GPU-hours on one RTX 4070 Laptop (8 GB)."),
+            ("Total compute:", " ~50 GPU-hours on one RTX 4070 Laptop (8 GB)."),
             ("Main and variation queue:", " 30.6 h."),
             ("GTSRB all-to-all:", " 3.3 h."),
             ("Earlier main / ablation / defense:", " 11 h."),
             ("Evaluation and robustness:", " 2 h."),
+            ("Official defense sweeps:", " ~3 h."),
         ],
         8.25,
         1.82,
