@@ -644,9 +644,10 @@ def main():
     add_bullets(
         slide,
         [
-            ("Idea:", " rank filters by activation on clean data and prune them one by one."),
-            ("Signal:", " a robust backdoor keeps ASR high while clean accuracy collapses."),
-            ("Verdict:", " pruning cannot remove it without destroying utility."),
+            ("What it does:", " delete the model's least-used filters, one at a time."),
+            ("How it judges:", " after each deletion, measure clean accuracy and attack success."),
+            ("What success means:", " the backdoor should vanish before clean accuracy drops."),
+            ("What happens:", " clean accuracy collapses first, so pruning cannot remove the backdoor."),
         ],
         8.89,
         2.16,
@@ -689,7 +690,7 @@ def main():
             ),
             (
                 "Fine-Pruning:",
-                " MNIST clean 9.89 vs. ASR 99.98 at 63/64 filters; the same clean-collapses-first trend holds on CIFAR-10.",
+                " at 63/64 pruned filters, clean accuracy is 9.89 but ASR is still 99.98 — the defense destroys utility before the backdoor; same trend on CIFAR-10.",
             ),
         ],
         0.75,
