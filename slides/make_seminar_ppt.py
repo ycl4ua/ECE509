@@ -614,9 +614,10 @@ def main():
     add_bullets(
         slide,
         [
-            ("Idea:", " reverse-engineer a minimal mask/pattern for every class."),
-            ("Signal:", " the backdoor target needs a much smaller trigger; the anomaly index measures the outlier."),
-            ("Verdict:", " anomaly index below 2 = no backdoor detected."),
+            ("What it does:", " for each class, find the smallest mask + pattern that turns clean inputs into that class."),
+            ("What it looks for:", " the true backdoor target should need a much smaller modification than the other classes."),
+            ("How it scores:", " the anomaly index measures how much the smallest mask stands out."),
+            ("Verdict:", " below 2 = no backdoor detected."),
         ],
         0.75,
         2.16,
