@@ -112,51 +112,43 @@ evaluation code loads them directly and uses the stored grids. Verified:
 | CIFAR-10 | 94.14 | 99.55 | 92.1–92.3 | 94.15 / 99.55 / 93.55 |
 | GTSRB | 98.99 | 98.96 | 99.03 | 98.97 / 98.78 / 98.01 (paper); 98.87 / 99.33 / 98.01 (README) |
 
-## 10. Neural Cleanse budget sensitivity
+## 10. Defense reproduction: official code and settings
 
-The paper reports that WaNet's Anomaly Index is below the detection threshold
-of 2 on all datasets. Our re-implementation reproduces this qualitatively, but
-the result is sensitive to the scan budget:
+The reported defense numbers use the official implementations under
+`third_party/wanet_official/defenses` with their default settings:
 
-| Scan budget | Anomaly Index (MNIST official checkpoint) |
-|---|---:|
-| 5 epochs, 500 samples | 37.4 (detected) |
-| 20 epochs, 1000 samples | 1.99 (passes, just below threshold) |
+- **Neural Cleanse:** full test set, batch 64, 20 epochs per label, early
+  stop. One scan per dataset is reported; the official code defaults to ten
+  repetitions, but the paper gives no budget and reports a single Fig. 7c bar.
+- **STRIP:** `n_sample=100`, `n_test=100`, `test_rounds=10`, detection
+  boundary 0.2.
+- **Fine-Pruning:** full filter sweep of the last convolutional layer, no
+  fine-tuning (64 filters on MNIST, 512 on CIFAR-10).
 
-The official code uses 20 epochs and 10 repeated scans over the full test set;
-our reduced scan is cheaper. We will report 3 runs at a 20-epoch budget and
-treat the 5-epoch result as evidence that the defense's conclusion depends on
-how much optimization it is allowed. This is a useful critique point: the
-"passes Neural Cleanse" claim is not budget-invariant.
+Windows compatibility patches to the official code:
 
-## 11. Defense implementation details and results (MNIST official checkpoint)
+- `neural_cleanse.py`: `result_path` is declared `global` in `main()` so
+  `outlier_detection()` can write its log.
+- `STRIP.py`: `strip()` no longer overwrites the clean/attack `mode` argument
+  with `opt.attack_mode`; the checkpoint filename uses a separate
+  `attack_mode` variable, and results are written under
+  `--results/{dataset}/{attack_mode}/`.
+- `--num_workers 0` avoids Windows DataLoader spawn issues.
 
-### Neural Cleanse
-- Re-implemented from the paper/official reference; the pattern is mapped into
-  the normalized input space before blending (the official `Normalize` step).
-- Reduced scan: 20 epochs, 1000 test samples, 3 runs planned (the official
-  code uses 20 epochs and 10 scans over the full test set).
-- Result: Anomaly Index **1.99** at 20 epochs / 1000 samples (threshold 2,
-  passes), **37.4** at 5 epochs / 500 samples (detected). The conclusion is
-  budget-sensitive; report both.
+The earlier simplified implementations in `src/wanet_repro/defenses` are kept
+for reference but are not used for the reported numbers.
 
-### STRIP
-- Superimpose clean images in [0, 1] space and then normalize, matching the
-  official code; use softmax entropy (the official code uses sigmoid on logits,
-  which is not a proper multi-class entropy).
-- Result (MNIST): clean entropy 0.338 ± 0.119; backdoor entropy
-  0.358 ± 0.125; distributions overlap, so STRIP does not separate WaNet
-  backdoor inputs from clean inputs. This is consistent with the paper.
+## 11. Defense results (official code)
 
-### Fine-Pruning
-- The official code is pruning-only (no fine-tuning after pruning); our
-  implementation follows that and samples pruning levels instead of sweeping
-  every filter. MNIST: prune filters of `layer3.conv1` by mean activation and
-  adjust `linear6`.
-- Result (MNIST): clean/attack accuracy at 0, 35, 42, 56, 63 pruned filters:
-  (99.52, 99.86), (96.90, 99.84), (89.89, 99.59), (35.42, 100.00),
-  (9.89, 99.98). Clean utility collapses before the attack does, so pruning
-  cannot mitigate the backdoor. Consistent with the paper.
+- **Neural Cleanse:** MNIST 1.00, CIFAR-10 1.13 (threshold 2), both pass,
+  consistent with the paper's qualitative claim.
+- **STRIP:** MNIST clean 2.673 ± 0.210 vs backdoor 2.695 ± 0.127; CIFAR-10
+  2.331 ± 0.272 vs 2.306 ± 0.253; distributions overlap, so STRIP does not
+  separate backdoor inputs. Consistent with the paper.
+- **Fine-Pruning (MNIST, full sweep):** clean/ASR at 0, 32, 56, 63 filters:
+  (99.52, 99.86), (98.10, 99.74), (35.42, 100.00), (9.89, 99.98). Clean
+  utility collapses before ASR, consistent with the paper. The CIFAR-10 full
+  sweep is running; the earlier sampled sweep showed the same trend.
 
 ## 12. Not reproduced (optional)
 

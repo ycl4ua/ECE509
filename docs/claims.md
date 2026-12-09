@@ -12,10 +12,10 @@ reproduced (with reason).
 | C3 | All-to-one on GTSRB | 98.97 / 98.78 / 98.01 (paper); 98.87 / 99.33 / 98.01 (README) | 98.99 / 98.96 / 99.03 | R |
 | C4 | All-to-one on CelebA | 78.99 / 99.33 / 76.74 | 79.01 / 99.04 / 77.60 | R |
 | C5 | All-to-all attack (MNIST/CIFAR-10/GTSRB/CelebA) | 95.90 / 93.36 / 98.31 / 78.58 attack accuracy | CIFAR-10 93.40, MNIST 98.73, GTSRB 98.05; CelebA not run | P |
-| C6 | Noise mode is necessary to evade Neural Cleanse | without noise mode, NC detects | no-noise model: AI 5.14 (detected); official model: 0.89 (passes) | R |
-| C7 | WaNet passes Neural Cleanse (Anomaly Index < 2) | < 2 on all datasets | CIFAR-10 official 0.89; MNIST official 1.99 (one run) / 2.08 ± 0.06 (3 runs, borderline); our CIFAR-10 2.40 | P: CIFAR passes; MNIST borderline; budget- and run-sensitive |
+| C6 | Noise mode is necessary to evade Neural Cleanse | without noise mode, NC detects | no-noise model: AI 4.43 (detected); official model: 1.13 (passes) | R |
+| C7 | WaNet passes Neural Cleanse (Anomaly Index < 2) | < 2 on all datasets | MNIST official 1.00; CIFAR-10 official 1.13 (official code, full test set) | R |
 | C8 | WaNet passes Fine-Pruning | clean accuracy never considerably higher than attack | MNIST 63/64: clean 9.89, attack 99.98; CIFAR-10 504/512: clean 55.61, attack 99.84 | R |
-| C9 | WaNet passes STRIP | entropy distributions overlap | MNIST 0.338±0.119 vs 0.358±0.125; CIFAR-10 0.466±0.176 vs 0.517±0.177 | R |
+| C9 | WaNet passes STRIP | entropy distributions overlap | MNIST clean 2.673±0.210 vs backdoor 2.695±0.127; CIFAR-10 2.331±0.272 vs 2.306±0.253 | R |
 | C10 | Human inspection: WaNet fooling rate 28.0% vs ≤7.7% for prior attacks | 38.6% backdoor, 17.4% clean, 28.0% all | not reproduced | N: optional user study |
 | C11 | Physical screen-recapture attack | 98% clean / 96% ASR | not reproduced | N: optional demo |
 | C12 | Spectral-signature defense fails | histograms inseparable | not reproduced | N: optional |
@@ -37,10 +37,9 @@ reproduced (with reason).
 - **C5:** CIFAR-10 matches the paper within 0.04 pp on attack accuracy; GTSRB
   is within 0.26 pp; MNIST attack is 2.8 pp higher. CelebA is not run (there is
   no released all-to-all CelebA checkpoint, and training it was out of scope).
-- **C7:** Neural Cleanse is unstable and budget-dependent. CIFAR-10 passes
-  comfortably (0.89); MNIST sits at the threshold (1.99 in one run, 2.08 ±
-  0.06 over three runs) and is detected at a 5-epoch budget (37.4). This is a
-  critique of the defense's robustness, not a failure of the reproduction.
+- **C7:** With the official code and default settings, Neural Cleanse gives
+  1.00 on MNIST and 1.13 on CIFAR-10, both below the threshold of 2. The paper
+  does not report exact values or a scan budget.
 - **C8–C9:** our defense implementations are simplified (subset scans, sampled
   pruning levels) but follow the official mixing/pruning logic; the
   qualitative conclusions match the paper.

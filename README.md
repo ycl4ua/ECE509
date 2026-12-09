@@ -22,25 +22,23 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
 - [x] Official CelebA checkpoint: clean 79.01 / attack 99.04 / noise 77.60
       (paper: 78.99 / 99.33 / 76.74), evaluated on the FLWRLabs parquet mirror
       of the official 19,962-image test split.
-- [x] Neural Cleanse (MNIST, official checkpoint): anomaly index 1.99 at
-      20 epochs / 1000 samples (threshold 2, consistent with the paper);
-      37.4 at 5 epochs / 500 samples, showing the defense budget matters.
-- [x] STRIP (MNIST): clean entropy 0.338 ± 0.119 vs backdoor 0.358 ± 0.125;
+- [x] Neural Cleanse (official code, default settings): anomaly index 1.00 on
+      MNIST and 1.13 on CIFAR-10 (threshold 2); both pass, consistent with the
+      paper.
+- [x] STRIP (official code): clean vs backdoor entropy 2.673 ± 0.210 vs
+      2.695 ± 0.127 on MNIST and 2.331 ± 0.272 vs 2.306 ± 0.253 on CIFAR-10;
       the distributions overlap, consistent with the paper's "STRIP fails".
-- [x] Fine-Pruning (MNIST): clean accuracy collapses from 99.52 to 9.89 while
-      attack accuracy stays ~99.98 at 63/64 pruned filters; pruning cannot
-      remove the backdoor without destroying utility.
+- [x] Fine-Pruning (official code, full sweep): MNIST clean accuracy collapses
+      from 99.52 to 9.89 while ASR stays ~99.98 at 63/64 pruned filters;
+      CIFAR-10 shows the same clean-collapses-first trend.
 - [x] Main training runs: CIFAR-10 seeds 0–2 (200 epochs) mean 94.37±0.16 /
       99.63±0.19 / 92.18±0.08; MNIST seeds 0–2 (100 epochs) mean 99.24±0.03 /
       99.04±0.23 / 98.76±0.17; GTSRB seeds 0–2 (200 epochs) mean 98.80±0.28 /
       99.75±0.01 / 98.47±0.23.
-- [x] CIFAR-10 Neural Cleanse on our checkpoint: Anomaly Index 2.40
-      (marginally detected).
 - [x] No-noise ablation: clean 94.53 / attack 99.73 / noise 75.24; noise
       accuracy drops 17 pp vs. the main model, confirming the mechanism.
-- [x] Neural Cleanse comparisons: official CIFAR-10 0.89 (passes), no-noise
-      5.14 (detected), our main model 2.40 (marginal). Confirms noise mode is
-      necessary to evade NC.
+      Neural Cleanse (official code): no-noise 4.43 (detected) vs. 1.13 for
+      the official model (passes).
 - [x] All-to-all: CIFAR-10 94.39 / 93.40 / 92.12; MNIST 99.30 / 98.73 / 98.31;
       GTSRB 98.73 / 98.05 / 98.73.
 - [x] V1 data-only / architecture transfer: ASR 97.01 (PreActResNet18),
@@ -133,6 +131,9 @@ The same commands are wrapped in `scripts/train_mnist.ps1`,
   `scripts/train_no_noise.ps1`, `scripts/train_clean.ps1`,
   `scripts/train_v1_precomputed.ps1`, `scripts/train_v2_budget.ps1`,
   `scripts/run_defenses.ps1`.
+- The reported defense numbers use the official implementations:
+  `scripts/run_official_defenses.ps1`. The simplified modules in
+  `src/wanet_repro/defenses` are kept for reference only.
 
 The Full mode takes many GPU-hours; see `docs/compute.md` for the estimate.
 

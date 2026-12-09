@@ -135,9 +135,11 @@ def strip(opt, mode="clean"):
         raise Exception("Invalid dataset")
 
     # Load pretrained model
-    mode = opt.attack_mode
+    attack_mode = opt.attack_mode
     opt.ckpt_folder = os.path.join(opt.checkpoints, opt.dataset)
-    opt.ckpt_path = os.path.join(opt.ckpt_folder, "{}_{}_morph.pth.tar".format(opt.dataset, mode))
+    opt.ckpt_path = os.path.join(
+        opt.ckpt_folder, "{}_{}_morph.pth.tar".format(opt.dataset, attack_mode)
+    )
     opt.log_dir = os.path.join(opt.ckpt_folder, "log_dir")
 
     state_dict = torch.load(opt.ckpt_path)
@@ -239,9 +241,11 @@ def main():
     result_path = os.path.join(result_dir, opt.attack_mode)
     if not os.path.exists(result_path):
         os.makedirs(result_path)
-    result_path = os.path.join("{}_{}_output.txt".format(opt.dataset, opt.attack_mode))
+    output_path = os.path.join(
+        result_path, "{}_{}_output.txt".format(opt.dataset, opt.attack_mode)
+    )
 
-    with open(result_path, "w+") as f:
+    with open(output_path, "w+") as f:
         for index in range(len(lists_entropy_trojan)):
             if index < len(lists_entropy_trojan) - 1:
                 f.write("{} ".format(lists_entropy_trojan[index]))

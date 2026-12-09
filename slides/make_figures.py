@@ -30,17 +30,17 @@ plt.rcParams.update(
 
 
 def neural_cleanse_bars():
-    labels = ["Official\nMNIST", "Official\nCIFAR-10", "Ours\nCIFAR-10", "No-noise\nCIFAR-10"]
-    values = [1.99, 0.89, 2.40, 5.14]
-    colors = [PRIMARY, PRIMARY, ACCENT, ACCENT]
+    labels = ["Official\nMNIST", "Official\nCIFAR-10"]
+    values = [1.00, 1.13]
+    colors = [PRIMARY, PRIMARY]
     fig, ax = plt.subplots(figsize=(6.2, 3.0))
-    bars = ax.bar(labels, values, color=colors, width=0.62)
+    bars = ax.bar(labels, values, color=colors, width=0.45)
     ax.axhline(2.0, color="#333333", linestyle="--", linewidth=1.0)
-    ax.text(3.42, 2.12, "threshold = 2", ha="right", va="bottom", fontsize=8, color="#333333")
+    ax.text(1.45, 2.08, "threshold = 2", ha="right", va="bottom", fontsize=8, color="#333333")
     for bar, value in zip(bars, values):
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            value + 0.12,
+            value + 0.08,
             f"{value:.2f}",
             ha="center",
             va="bottom",
@@ -48,7 +48,7 @@ def neural_cleanse_bars():
             fontweight="bold",
         )
     ax.set_ylabel("Anomaly Index (lower = stealthier)")
-    ax.set_ylim(0, 6.1)
+    ax.set_ylim(0, 2.6)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "nc_bars.png"), dpi=220)
     plt.close(fig)

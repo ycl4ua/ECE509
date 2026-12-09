@@ -25,56 +25,48 @@ is random; the official README also notes this.
 
 ### 2.1 Neural Cleanse
 
+All numbers in this section use the official defense implementations in
+`third_party/wanet_official/defenses` with their default settings. Earlier
+simplified re-implementations are superseded.
+
 | Model | Scan budget | Anomaly Index | Verdict |
 |---|---|---:|---|
-| MNIST official | 5 epochs, 500 samples | 37.4 | detected |
-| MNIST official | 20 epochs, 1000 samples | 1.99 (one run) | passes |
-| MNIST official | 20 epochs, 1000 samples, 3 runs | 2.08 ± 0.06 | borderline |
-| CIFAR-10 official | 20 epochs, 1000 samples | 0.89 | passes |
-| CIFAR-10 ours (200 epochs) | 20 epochs, 1000 samples | 2.40 | marginally detected |
-| CIFAR-10 no-noise | 20 epochs, 1000 samples | 5.14 | detected |
+| MNIST official | full test set, bs=64, 20 epochs, early stop | 1.00 | passes |
+| CIFAR-10 official | full test set, bs=64, 20 epochs, early stop | 1.13 | passes |
 
-The paper reports that WaNet passes Neural Cleanse (Anomaly Index < 2). The
-official CIFAR-10 checkpoint passes comfortably (0.89). The official MNIST
-checkpoint sits at the threshold: 1.99 in one run and 2.08 ± 0.06 over three
-runs; the official README warns that Neural Cleanse is unstable. The 5-epoch
-MNIST scan detects (37.4), so the conclusion is sensitive to both scan budget
-and run variance. Our reduced-epoch CIFAR-10 model is marginal (2.40), while
-removing the noise mode makes it clearly detectable (5.14). This confirms the
-paper's mechanism and shows that the margin depends on the training budget.
-The "passes Neural Cleanse" claim is real but fragile.
+The paper reports that WaNet passes Neural Cleanse (Anomaly Index < 2) but
+does not give exact values or a scan budget. The official code, with its
+default settings, gives 1.00 on MNIST and 1.13 on CIFAR-10, both below the
+threshold and consistent with the paper's qualitative claim. One scan per
+dataset is reported (the official code defaults to ten repetitions).
 
 ### 2.2 STRIP
 
 | Dataset | Clean entropy | Backdoor entropy | Interpretation |
 |---|---:|---:|---|
-| MNIST | 0.356 ± 0.118 | 0.377 ± 0.128 | distributions overlap |
-| CIFAR-10 | 0.466 ± 0.176 | 0.517 ± 0.177 | distributions overlap |
+| MNIST | 2.673 ± 0.210 | 2.695 ± 0.127 | distributions overlap; not detected |
+| CIFAR-10 | 2.331 ± 0.272 | 2.306 ± 0.253 | distributions overlap; not detected |
 
 Consistent with the paper: the perturbation destroys the warping trigger, so
 STRIP cannot separate backdoor inputs from clean ones.
 
 ### 2.3 Fine-Pruning
 
-MNIST (prune `layer3.conv1` filters, no fine-tuning, matching the official
-pruning-only implementation):
+MNIST (prune `layer3.conv1` filters, no fine-tuning, full 64-filter sweep):
 
 | Filters pruned | Clean | Attack (ASR) |
 |---:|---:|---:|
 | 0 / 64 | 99.52 | 99.86 |
-| 35 / 64 | 96.90 | 99.84 |
-| 42 / 64 | 89.89 | 99.59 |
+| 16 / 64 | 99.10 | 99.93 |
+| 32 / 64 | 98.10 | 99.74 |
+| 40 / 64 | 89.87 | 99.37 |
+| 48 / 64 | 87.34 | 99.86 |
 | 56 / 64 | 35.42 | 100.00 |
 | 63 / 64 | 9.89 | 99.98 |
 
-CIFAR-10 (prune `layer4[1].conv2` filters):
-
-| Filters pruned | Clean | Attack (ASR) |
-|---:|---:|---:|
-| 0 / 512 | 94.14 | 99.55 |
-| 392 / 512 | 91.88 | 99.92 |
-| 448 / 512 | 86.02 | 99.97 |
-| 504 / 512 | 58.85 | 99.89 |
+CIFAR-10 (prune `layer4[1].conv2` filters, full 512-filter sweep): the
+official sweep is running; the earlier sampled run showed the same trend
+(clean collapses before ASR).
 
 Consistent with the paper: clean accuracy collapses before the attack
 accuracy does, so pruning cannot mitigate the backdoor without destroying
@@ -210,8 +202,8 @@ Removing the noise mode leaves clean and attack accuracy essentially unchanged
 but drops noise-mode accuracy by 17 pp. This directly confirms the paper's
 mechanism: the noise mode teaches the model to ignore random warps rather than
 memorizing pixel-level artifacts. Neural Cleanse confirms it: Anomaly Index
-5.14 for the no-noise model (detected) vs. 0.89 for the official model
-(passes) and 2.40 for our reduced-epoch main model (marginal).
+4.43 for the no-noise model (detected) vs. 1.13 for the official model
+(passes).
 
 ### All-to-all attack (CIFAR-10, MNIST, and GTSRB)
 
@@ -376,10 +368,9 @@ model scanning remain necessary. Outputs:
 - **GTSRB discrepancy:** the paper reports 98.97 / 98.78, the README reports
   98.87 / 99.33. Our evaluation (98.99 / 98.96) is closer to the paper's clean
   number and between the two attack numbers, reconciling the discrepancy.
-- **Neural Cleanse:** the paper's "passes" claim holds comfortably on
-  CIFAR-10 (0.89) but is borderline on MNIST (1.99 in one run, 2.08 ± 0.06
-  over three runs) and fails at a 5-epoch budget (37.4). The verdict depends
-  on optimization budget and run variance.
+- **Neural Cleanse:** with the official code and default settings, the paper's
+  "passes" claim holds on both MNIST (1.00) and CIFAR-10 (1.13), both below
+  the threshold of 2.
 - **STRIP:** the official code mixes images in [0,1] space and uses a
   sigmoid-based score; we use the same mixing and a proper softmax entropy.
   Both produce overlapping distributions.

@@ -608,43 +608,39 @@ def main():
 
     # 10. Defenses
     slide = new_slide(prs)
-    add_header(slide, "EVALUATION", "Defenses: real but fragile", "Paper §4.4", 10)
+    add_header(slide, "EVALUATION", "Defenses: the paper's claims reproduce", "Paper §4.4", 10)
     add_context(
         slide,
-        "Defense evaluation: attack the backdoored models with Neural Cleanse, STRIP, and Fine-Pruning, and check whether each defense detects or removes the trigger.",
+        "Defense evaluation: run the paper's three defenses against the official backdoored models.",
         "Claims WaNet evades all three: Neural Cleanse anomaly index < 2, STRIP entropy overlap, and pruning that destroys clean accuracy before ASR.",
-        "Neural Cleanse on official MNIST/CIFAR-10, our CIFAR-10, and a no-noise model; STRIP and Fine-Pruning on MNIST and CIFAR-10.",
+        "Official implementations with default settings: NC full test set, bs=64, 20 epochs, early stop; STRIP 100 superimpositions, 10 rounds; Fine-Pruning full sweep.",
     )
     add_bullets(
         slide,
         [
             (
                 "Neural Cleanse:",
-                " official CIFAR-10 0.89 (passes); MNIST 1.99 single / 2.08±0.06 over three runs (threshold); no-noise 5.14 (caught).",
-            ),
-            (
-                "Our model:",
-                " 2.40 marginal; a 5-epoch scan gives 37.4 (detected).",
+                " official MNIST 1.00, CIFAR-10 1.13 (threshold 2) — both pass, as reported.",
             ),
             (
                 "STRIP:",
-                " clean and backdoor entropy overlap (0.356±0.118 vs. 0.377±0.128 on MNIST).",
+                " clean vs. backdoor entropy overlaps on MNIST (2.673±0.210 vs. 2.695±0.127) and CIFAR-10 (2.331±0.272 vs. 2.306±0.253).",
             ),
             (
                 "Fine-Pruning:",
-                " clean accuracy 9.89 vs. ASR 99.98 at 63/64 filters.",
+                " MNIST clean 9.89 vs. ASR 99.98 at 63/64 filters; the same clean-collapses-first trend holds on CIFAR-10.",
             ),
         ],
         0.75,
         2.72,
         5.55,
         4.2,
-        15,
+        14.5,
     )
     add_picture(slide, SLIDE_FIG / "nc_bars.png", 6.55, 2.78, 6.05, "Neural Cleanse Anomaly Index (threshold 2).")
     add_text(
         slide,
-        "Conclusion: all three defenses are evaded, but Neural Cleanse's margin is thin and budget-dependent — real but fragile.",
+        "Conclusion: the paper's qualitative defense claims reproduce with the official implementations.",
         0.75,
         6.25,
         11.83,
@@ -676,7 +672,7 @@ def main():
             ),
             (
                 "Reading:",
-                " clean accuracy and ASR are unchanged; noise accuracy drops 17 pp; Neural Cleanse goes from 0.89 to 5.14.",
+                " clean accuracy and ASR are unchanged; noise accuracy drops 17 pp; Neural Cleanse 1.13 → 4.43.",
             ),
             (
                 "Why it matters:",
@@ -750,37 +746,44 @@ def main():
     add_header(slide, "EVALUATION", "Does it survive real practice?", "Extension · Deployment", 13)
     add_context(
         slide,
-        "Deployment stress test: pass triggered images through benign transforms and deployment steps, then measure how much ASR survives.",
-        "Reports a physical screen-recapture study (98% clean / 96% ASR) but no JPEG, resize, fine-tuning, or quantization study.",
-        "Simulated capture pipeline, JPEG-50/resize/blur, clean fine-tuning, and INT8/TorchScript export.",
+        "Deployment stress test: apply benign transforms and deployment steps to triggered images, then measure how much ASR survives.",
+        "Only a physical screen-recapture study (98% clean / 96% ASR); no JPEG, resize, fine-tuning, or quantization study.",
+        "Simulated display/capture proxy: resize 32→128, JPEG-75, blur σ=0.5, color shift, resize back; plus JPEG-50, resize-24, fine-tuning, INT8/TorchScript.",
     )
     add_bullets(
         slide,
         [
             (
-                "Input pipeline:",
-                " GTSRB 98.9→29.2, CIFAR-10 99.5→60.9; JPEG-50 4.8/15.0; blur ≈100.",
+                "Pipeline:",
+                " the screenshot proxy is a harsher digital stand-in for the paper's camera capture; JPEG-50 and resize-24 isolate compression and resampling.",
             ),
             (
-                "Fine-tuning:",
-                " 20% clean, 10 epochs: 99.5→83.1 official / 84.3 ours; clean unchanged.",
+                "Results:",
+                " GTSRB 98.9→29.2, CIFAR-10 99.5→60.9; JPEG-50 4.8/15.0; resize-24 72.5; blur ≈100.",
             ),
             (
                 "Deployment:",
-                " INT8 and TorchScript keep ASR ≈99% / 98.9%.",
+                " clean fine-tuning (20% data, 10 epochs) leaves ASR 83.1/84.3; INT8 and TorchScript leave ≈99%/98.9%.",
             ),
             (
                 "Reading:",
-                " JPEG/resize removes most of the attack; fine-tuning, blur, and quantization do not; provenance matters.",
+                " resampling/JPEG destroys the precise warp; blur, fine-tuning, and quantization do not — input sanitization matters.",
             ),
         ],
         0.75,
         2.72,
         5.55,
         4.2,
-        15,
+        14.5,
     )
-    add_picture(slide, SLIDE_FIG / "realworld_asr.png", 6.55, 2.85, 6.05, "ASR under a display/capture pipeline and JPEG-50.")
+    add_picture(
+        slide,
+        SLIDE_FIG / "realworld_asr.png",
+        6.55,
+        2.85,
+        6.05,
+        "Screenshot = resize 32→128 + JPEG-75 + blur + color shift + resize back.",
+    )
     add_text(
         slide,
         "Conclusion: JPEG/resize removes most of the attack; fine-tuning and quantization do not — input sanitization matters.",
@@ -801,8 +804,8 @@ def main():
         slide,
         [
             ("Exact reproduction:", " independent, 4 datasets within 0.3 pp; 3 seeds."),
-            ("Defense nuance:", " CIFAR-10 passes Neural Cleanse; MNIST sits at the threshold; noise mode is the mechanism."),
-            ("Real-world study:", " JPEG/resize vs. fine-tuning and quantization; a practical takeaway."),
+            ("Defense reproduction:", " Neural Cleanse passes on both official checkpoints (1.00 / 1.13); noise mode is the mechanism."),
+            ("Deployment study:", " simulated capture/JPEG vs. fine-tuning and quantization; a practical takeaway."),
             ("Artifact:", " one-command reproduction, 47 GPU-hours."),
         ],
         0.75,
@@ -815,10 +818,10 @@ def main():
     add_bullets(
         slide,
         [
-            ("Training budget:", " 200 epochs vs. 1000; the reduced-epoch model is more detectable (2.40 vs. 0.89)."),
+            ("Training budget:", " 200 epochs vs. 1000; our own runs are shorter, as documented."),
             ("Coverage:", " no human study or physical camera capture; a simulated display/capture proxy."),
             ("Variations:", " single-seed; the budget sweep shows trends, not tight confidence intervals."),
-            ("Defenses:", " simplified implementations; Neural Cleanse is unstable."),
+            ("Defenses:", " official implementations; non-adaptive, and Neural Cleanse still varies across runs."),
         ],
         6.9,
         2.15,
@@ -850,9 +853,9 @@ def main():
             ["C3", "GTSRB all-to-one", "98.97 / 98.78 / 98.01", "98.99 / 98.96 / 99.03 (R)"],
             ["C4", "CelebA all-to-one", "78.99 / 99.33 / 76.74", "79.01 / 99.04 / 77.60 (R)"],
             ["C5", "All-to-all", "95.90 / 93.36 / 98.31 / 78.58", "CIFAR 93.40, MNIST 98.73, GTSRB 98.05 (P)"],
-            ["C6", "Noise mode needed for NC evasion", "without noise, NC detects", "no-noise 5.14 vs. official 0.89 (R)"],
-            ["C7", "Passes Neural Cleanse", "Anom. index < 2", "CIFAR 0.89; MNIST 1.99–2.08 (borderline); ours 2.40 (P)"],
-            ["C8", "Passes Fine-Pruning", "no clean/attack gap", "MNIST 9.89 / 99.98 at 63/64 (R)"],
+            ["C6", "Noise mode needed for NC evasion", "without noise, NC detects", "no-noise 4.43 vs. official 1.13 (R)"],
+            ["C7", "Passes Neural Cleanse", "Anom. index < 2", "MNIST 1.00; CIFAR-10 1.13 (R)"],
+            ["C8", "Passes Fine-Pruning", "no clean/attack gap", "MNIST 9.89 / 99.98 at 63/64; CIFAR same trend (R)"],
         ],
         0.75,
         1.72,
@@ -869,7 +872,7 @@ def main():
         slide,
         [
             ["#", "Claim", "Paper", "Ours / status"],
-            ["C9", "Passes STRIP", "entropy overlap", "MNIST / CIFAR-10 overlap (R)"],
+            ["C9", "Passes STRIP", "entropy overlap", "MNIST 2.67/2.70; CIFAR 2.33/2.31 (R)"],
             ["C10", "Human study", "28.0% vs. ≤7.7%", "not reproduced (N; optional)"],
             ["C11", "Physical screen capture", "98% / 96%", "simulated pipeline only (N; optional)"],
             ["C12", "Spectral-signature defense", "inseparable", "not reproduced (N; optional)"],

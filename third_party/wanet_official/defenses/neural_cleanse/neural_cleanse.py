@@ -63,6 +63,9 @@ def outlier_detection(l1_norm_list, idx_mapping, opt):
 
 
 def main():
+    # Windows compatibility patch: outlier_detection() reads the module-level
+    # result_path when writing its log file.
+    global result_path
 
     opt = config.get_argument().parse_args()
 
