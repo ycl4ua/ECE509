@@ -818,7 +818,7 @@ def main():
         [
             (
                 "Pipeline:",
-                " the screenshot proxy is a harsher digital stand-in for the paper's camera capture; standalone JPEG-75, JPEG-50, and blur isolate each step.",
+                " screenshot = resize 32→128 → JPEG-75 → blur σ=0.5 → color shift → resize back, a harsher digital stand-in for the paper's camera capture; JPEG-75/50 and blur are also run standalone.",
             ),
             (
                 "Results (GTSRB / CIFAR-10):",
