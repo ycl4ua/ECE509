@@ -883,8 +883,7 @@ def main():
         [
             ("Training budget:", " 200 epochs vs. 1000; our own runs are shorter, as documented."),
             ("Coverage:", " no human study or physical camera capture; a simulated display/capture proxy."),
-            ("Variations:", " single-seed; the budget sweep shows trends, not tight confidence intervals."),
-            ("Defenses:", " official implementations; non-adaptive, and Neural Cleanse still varies across runs."),
+            ("Defenses:", " Neural Cleanse still varies across runs."),
         ],
         6.9,
         2.15,
