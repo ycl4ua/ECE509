@@ -122,24 +122,25 @@ The same commands are wrapped in `scripts/train_mnist.ps1`,
 
 ## Reproduce
 
-- Quick (released checkpoints + defenses + figures):
+- Quick (released checkpoints + main evaluations + main figures):
   `.\scripts\reproduce.ps1 -Mode Quick`
 - Full (train the main and ablation runs, then evaluate):
   `.\scripts\reproduce.ps1 -Mode Full`
 - Individual entry points: `scripts/train_mnist.ps1`,
   `scripts/train_cifar10.ps1`, `scripts/train_all2all.ps1`,
   `scripts/train_no_noise.ps1`, `scripts/train_clean.ps1`,
-  `scripts/train_v1_precomputed.ps1`, `scripts/train_v2_budget.ps1`,
-  `scripts/run_defenses.ps1`.
+  `scripts/train_v1_precomputed.ps1`, `scripts/train_v2_budget.ps1`.
 - The reported defense numbers use the official implementations:
-  `scripts/run_official_defenses.ps1`. The simplified modules in
-  `src/wanet_repro/defenses` are kept for reference only.
+  `.\scripts\run_official_defenses.ps1`, then regenerate the figures with
+  `python scripts/make_official_defense_figures.py`. The simplified modules
+  in `src/wanet_repro/defenses` are kept for reference only.
+- Threat-model figure: `python scripts/make_threat_model.py`.
 
 The Full mode takes many GPU-hours; see `docs/compute.md` for the estimate.
 
 ## Presentation
 
-`slides/WaNet_Seminar.pptx` is the final 12-minute deck in the paper-seminar
+`slides/WaNet_Seminar.pptx` is the final seminar deck in the paper-seminar
 template (15 main slides + 5 backup slides);
 `slides/WaNet_Seminar.pdf` is a PDF export for backup. Rebuild the PPTX with
 `python slides/make_seminar_ppt.py`. See `slides/README.md`.
@@ -155,8 +156,9 @@ kernel, or run `python demo/demo.py` to regenerate `demo_grid.png`,
 ## Notes
 
 - `third_party/wanet_official` is the official AGPL-3.0 implementation. It is
-  kept only as a reference for cross-checking; the artifact is
-  `src/wanet_repro`, written independently from the paper description.
+  used as a reference for cross-checking and for the reported defense
+  reproduction; the attack artifact is `src/wanet_repro`, written
+  independently from the paper description.
 - The released checkpoints are downloaded data from the paper's Google Drive
   link and are not redistributed in this repository.
 - The official code pins `torch==1.5.0`, which cannot run on the RTX 4070

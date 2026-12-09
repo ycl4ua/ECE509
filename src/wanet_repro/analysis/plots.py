@@ -2,8 +2,8 @@
 
 Examples:
     python -m wanet_repro.analysis.plots training --input results/.../results.json --out figures/curves.png
-    python -m wanet_repro.analysis.plots fine-pruning --input results/fine_pruning_mnist.json --out figures/fp.png
-    python -m wanet_repro.analysis.plots strip --input results/strip_mnist.json --out figures/strip.png
+    python -m wanet_repro.analysis.plots fine-pruning --input <fp-results.json> --out figures/fp.png
+    python -m wanet_repro.analysis.plots strip --input <strip-results.json> --out figures/strip.png
     python -m wanet_repro.analysis.plots trigger --checkpoint ... --dataset mnist --out figures/trigger.png
 """
 

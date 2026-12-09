@@ -53,54 +53,13 @@ foreach ($dataset in @("mnist", "cifar10", "gtsrb")) {
 }
 
 # ---------------------------------------------------------------------------
-# 2. Defenses on the released MNIST and CIFAR-10 checkpoints.
+# 2. Defenses.
+# The reported defense numbers use the official implementations. Run
+# scripts/run_official_defenses.ps1 for Neural Cleanse, STRIP, and
+# Fine-Pruning (full sweeps), then regenerate the defense figures from those
+# outputs with:
+#   python scripts/make_official_defense_figures.py
 # ---------------------------------------------------------------------------
-foreach ($dataset in @("mnist", "cifar10")) {
-    $checkpoint = Join-Path $ckpts "${dataset}_all2one_morph.pth.tar"
-    if (-not (Test-Path $checkpoint)) { continue }
-
-    $nc = Join-Path $results "official_${dataset}_nc.json"
-    if (-not (Test-Skip $nc)) {
-        Invoke-Python -Arguments @(
-            "-m", "wanet_repro.defenses.neural_cleanse",
-            "--checkpoint", $checkpoint,
-            "--dataset", $dataset,
-            "--data_root", $data,
-            "--device", "cuda",
-            "--n_samples", "1000",
-            "--epochs", "20",
-            "--runs", "3",
-            "--out", $nc
-        )
-    }
-
-    $strip = Join-Path $results "official_${dataset}_strip.json"
-    if (-not (Test-Skip $strip)) {
-        Invoke-Python -Arguments @(
-            "-m", "wanet_repro.defenses.strip",
-            "--checkpoint", $checkpoint,
-            "--dataset", $dataset,
-            "--data_root", $data,
-            "--device", "cuda",
-            "--n_samples", "100",
-            "--n_superimpose", "50",
-            "--out", $strip
-        )
-    }
-
-    $fp = Join-Path $results "official_${dataset}_fp.json"
-    if (-not (Test-Skip $fp)) {
-        Invoke-Python -Arguments @(
-            "-m", "wanet_repro.defenses.fine_pruning",
-            "--checkpoint", $checkpoint,
-            "--dataset", $dataset,
-            "--data_root", $data,
-            "--device", "cuda",
-            "--n_levels", "9",
-            "--out", $fp
-        )
-    }
-}
 
 # ---------------------------------------------------------------------------
 # 3. Figures.
@@ -127,24 +86,6 @@ if (-not (Test-Skip $trigger_cifar)) {
     )
 }
 
-foreach ($dataset in @("mnist", "cifar10")) {
-    $fp_json = Join-Path $results "official_${dataset}_fp.json"
-    if (Test-Path $fp_json) {
-        Invoke-Python -Arguments @(
-            "-m", "wanet_repro.analysis.plots", "fine-pruning",
-            "--input", $fp_json,
-            "--out", (Join-Path $figures "fine_pruning_${dataset}.png")
-        )
-    }
-    $strip_json = Join-Path $results "official_${dataset}_strip.json"
-    if (Test-Path $strip_json) {
-        Invoke-Python -Arguments @(
-            "-m", "wanet_repro.analysis.plots", "strip",
-            "--input", $strip_json,
-            "--out", (Join-Path $figures "strip_${dataset}.png")
-        )
-    }
-}
 
 # ---------------------------------------------------------------------------
 # 4. Full mode: train the main and ablation runs.

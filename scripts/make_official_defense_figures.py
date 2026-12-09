@@ -31,6 +31,9 @@ plt.rcParams.update(
 
 def strip_figure() -> None:
     path = OFFICIAL / "STRIP" / "_strip_results" / "cifar10" / "all2one" / "cifar10_all2one_output.txt"
+    if not path.exists():
+        print("STRIP CIFAR results not ready; skipped.")
+        return
     lines = [line.strip() for line in path.read_text().splitlines() if line.strip()]
     backdoor = np.array([float(x) for x in lines[0].split()])
     clean = np.array([float(x) for x in lines[1].split()])
