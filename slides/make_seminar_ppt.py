@@ -944,7 +944,7 @@ def main():
             ["C11", "Physical screen capture", "98% / 96%", "simulated pipeline only (N; optional)"],
             ["C12", "Spectral-signature defense", "inseparable", "not reproduced (N; optional)"],
             ["C13", "Stability across 8 warps", "94.42 / 99.40 / 93.16", "not reproduced (N; optional)"],
-            ["C14", "s and k ablations", "ASR rises with s, k", "s covered by V2; k pending (P)"],
+            ["C14", "s and k ablations", "ASR rises with s, k", "s covered by V2; k not reproduced (P)"],
             ["C15", "All-to-all defenses", "passes NC/FP/STRIP", "not reproduced (N; optional)"],
         ],
         0.75,

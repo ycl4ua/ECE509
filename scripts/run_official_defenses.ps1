@@ -1,6 +1,6 @@
 # Reproduce the defense numbers with the official WaNet defense implementations.
 # The official code lives in third_party/wanet_official/defenses and carries
-# small Windows compatibility patches documented in docs/assumptions.md.
+# small Windows compatibility patches documented in the report and source comments.
 
 param(
     [string]$Python = ""
