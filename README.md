@@ -42,7 +42,7 @@ If you use an existing environment, set `$env:PYTHON` to its interpreter.
   `python scripts/make_official_defense_figures.py`
 - Threat-model figure: `python scripts/make_threat_model.py`
 
-The report source and compile instructions are in `report/README.md`.
+The compiled report is `report/report.pdf`; the source is `report/report.tex`.
 
 ## Data and checkpoints
 
