@@ -10,3 +10,7 @@ matplotlib==3.8.4
 python-pptx==1.0.2
 PyMuPDF==2.1
 tqdm==4.70.1
+Pillow==13.0.0
+pyarrow==16.1.0
+pypdf==7.0.0
+reportlab==5.1.0
