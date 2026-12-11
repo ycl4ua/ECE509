@@ -267,6 +267,11 @@ def main():
     prs = Presentation()
     prs.slide_width = Inches(13.333333)
     prs.slide_height = Inches(7.5)
+    prs.core_properties.author = "Yicheng Leng, Zhuo Wang"
+    prs.core_properties.last_modified_by = "Yicheng Leng"
+    prs.core_properties.title = "Reproducing WaNet: An Imperceptible Warping-based Backdoor Attack"
+    prs.core_properties.subject = "ECE 509 Course Project, Track A"
+    prs.core_properties.comments = ""
 
     title_slide(prs)
 

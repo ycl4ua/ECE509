@@ -3,7 +3,7 @@
   "attack_acc": 99.73,
   "noise_acc": 75.24,
   "num_samples": 10000,
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\results\\cifar10_preact18_all2one_seed0_no_noise\\checkpoint.pth.tar",
+  "checkpoint": "results/cifar10_preact18_all2one_seed0_no_noise/checkpoint.pth.tar",
   "dataset": "cifar10",
   "model": "preact18",
   "gpu": {

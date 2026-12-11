@@ -3,7 +3,7 @@
   "attack_acc": 62.39,
   "noise_acc": 82.83,
   "num_samples": 10000,
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\results\\cifar10_mobilenetv2_all2one_seed0_v1_precomputed\\checkpoint.pth.tar",
+  "checkpoint": "results/cifar10_mobilenetv2_all2one_seed0_v1_precomputed/checkpoint.pth.tar",
   "dataset": "cifar10",
   "model": "mobilenetv2",
   "gpu": {

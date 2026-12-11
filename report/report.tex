@@ -14,6 +14,11 @@
 }
 
 \begin{document}
+\hypersetup{
+  pdftitle={Reproducing WaNet: An Imperceptible Warping-based Backdoor Attack},
+  pdfauthor={Yicheng Leng, Zhuo Wang},
+  pdfsubject={ECE 509 Course Project, Track A}
+}
 \maketitle
 
 \begin{abstract}
@@ -494,7 +499,8 @@ training and evaluation entry points, the official defense code under
 \texttt{third\_party/wanet\_official/defenses} (with documented Windows
 patches), figure scripts, and result JSONs. Datasets and released checkpoints
 are downloaded rather than redistributed. The environment is pinned to Python
-3.11.9, PyTorch 2.2.2+cu121, torchvision 0.17.2, and kornia 0.7.2.
+3.11.9, PyTorch 2.2.2+cu121, torchvision 0.17.2, and kornia 0.7.2, and is
+listed in \texttt{requirements.txt}.
 
 The main reproduction is \texttt{scripts/reproduce.ps1}; the reported defense
 numbers are regenerated with \texttt{scripts/run\_official\_defenses.ps1} and

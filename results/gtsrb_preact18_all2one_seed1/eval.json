@@ -3,7 +3,7 @@
   "attack_acc": 99.73871733966746,
   "noise_acc": 98.25019794140934,
   "num_samples": 12630,
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\results\\gtsrb_preact18_all2one_seed1\\checkpoint.pth.tar",
+  "checkpoint": "results/gtsrb_preact18_all2one_seed1/checkpoint.pth.tar",
   "dataset": "gtsrb",
   "model": "preact18",
   "gpu": {

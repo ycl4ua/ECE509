@@ -6,7 +6,7 @@ param(
 
 $root = Split-Path -Parent $PSScriptRoot
 $env:PYTHONPATH = Join-Path $root "src"
-$python = "C:\workplace\_gpu_env\Scripts\python.exe"
+$python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
 $tag = "v2_rho${RhoA}_s${S}"
 
 & $python -m wanet_repro.train `

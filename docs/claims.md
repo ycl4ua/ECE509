@@ -14,7 +14,7 @@ reproduced (with reason).
 | C5 | All-to-all attack (MNIST/CIFAR-10/GTSRB/CelebA) | 95.90 / 93.36 / 98.31 / 78.58 attack accuracy | CIFAR-10 93.40, MNIST 98.73, GTSRB 98.05; CelebA not run | P |
 | C6 | Noise mode is necessary to evade Neural Cleanse | without noise mode, NC detects | no-noise model: AI 4.43 (detected); official model: 1.13 (passes) | R |
 | C7 | WaNet passes Neural Cleanse (Anomaly Index < 2) | < 2 on all datasets | MNIST official 1.00; CIFAR-10 official 1.13 (official code, full test set) | R |
-| C8 | WaNet passes Fine-Pruning | clean accuracy never considerably higher than attack | MNIST 63/64: clean 9.89, attack 99.98; CIFAR-10 504/512: clean 55.61, attack 99.84 | R |
+| C8 | WaNet passes Fine-Pruning | clean accuracy never considerably higher than attack | MNIST 63/64: clean 9.89, attack 99.98; CIFAR-10 504/512: clean 56.59, attack 99.89 | R |
 | C9 | WaNet passes STRIP | entropy distributions overlap | MNIST clean 2.673±0.210 vs backdoor 2.695±0.127; CIFAR-10 2.331±0.272 vs 2.306±0.253 | R |
 | C10 | Human inspection: WaNet fooling rate 28.0% vs ≤7.7% for prior attacks | 38.6% backdoor, 17.4% clean, 28.0% all | not reproduced | N: optional user study |
 | C11 | Physical screen-recapture attack | 98% clean / 96% ASR | not reproduced | N: optional demo |
@@ -40,9 +40,10 @@ reproduced (with reason).
 - **C7:** With the official code and default settings, Neural Cleanse gives
   1.00 on MNIST and 1.13 on CIFAR-10, both below the threshold of 2. The paper
   does not report exact values or a scan budget.
-- **C8–C9:** our defense implementations are simplified (subset scans, sampled
-  pruning levels) but follow the official mixing/pruning logic; the
-  qualitative conclusions match the paper.
+- **C8–C9:** the reported defense numbers use the official implementations
+  with their default settings; the small Windows compatibility patches are
+  documented in `docs/assumptions.md`. The qualitative conclusions match the
+  paper.
 - **C10–C15:** optional experiments that require human subjects, physical
   hardware, or substantial extra compute; the artifact documents how to run
   them.

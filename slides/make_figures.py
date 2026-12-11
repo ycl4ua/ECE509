@@ -1,4 +1,4 @@
-"""Generate the three figures used in the 12-minute presentation."""
+"""Generate the three figures used in the seminar presentation."""
 
 import os
 

@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\cifar10_all2one_morph.pth.tar",
+  "checkpoint": "checkpoints_official/checkpoints/cifar10_all2one_morph.pth.tar",
   "dataset": "cifar10",
   "model": "preact18",
   "n_samples": 5000,

@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\gtsrb_all2one_morph.pth.tar",
+  "checkpoint": "checkpoints_official/checkpoints/gtsrb_all2one_morph.pth.tar",
   "dataset": "gtsrb",
   "n_samples": 5000,
   "s": 0.5,

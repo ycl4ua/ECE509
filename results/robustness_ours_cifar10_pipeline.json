@@ -1,5 +1,5 @@
 {
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\results\\cifar10_preact18_all2one_seed0\\checkpoint.pth.tar",
+  "checkpoint": "results/cifar10_preact18_all2one_seed0/checkpoint.pth.tar",
   "dataset": "cifar10",
   "n_samples": 5000,
   "s": 0.5,

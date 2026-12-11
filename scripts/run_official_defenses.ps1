@@ -3,8 +3,11 @@
 # small Windows compatibility patches documented in docs/assumptions.md.
 
 param(
-    [string]$Python = "C:\workplace\_gpu_env\Scripts\python.exe"
+    [string]$Python = ""
 )
+if (-not $Python) {
+    $Python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 $data = Join-Path $root "data"

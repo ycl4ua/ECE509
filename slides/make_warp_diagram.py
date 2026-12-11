@@ -1,8 +1,8 @@
 """Generate the control-grid -> warping-field schematic for the seminar slides.
 
-Run with the GPU environment, which has torch and torchvision:
+Run with an environment that has torch and torchvision:
 
-    C:\\workplace\\_gpu_env\\Scripts\\python.exe slides\\make_warp_diagram.py
+    python slides/make_warp_diagram.py
 """
 
 import sys

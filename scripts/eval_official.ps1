@@ -7,7 +7,7 @@ if ($Dataset -notin @("mnist", "cifar10")) {
 
 $root = Split-Path -Parent $PSScriptRoot
 $env:PYTHONPATH = Join-Path $root "src"
-$python = "C:\workplace\_gpu_env\Scripts\python.exe"
+$python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
 $checkpoint = Join-Path $root "checkpoints_official\checkpoints\${Dataset}_all2one_morph.pth.tar"
 $out = Join-Path $root "results\official_${Dataset}_eval.json"
 

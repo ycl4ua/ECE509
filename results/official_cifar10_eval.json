@@ -3,7 +3,7 @@
   "attack_acc": 99.55,
   "noise_acc": 92.27,
   "num_samples": 10000,
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\cifar10_all2one_morph.pth.tar",
+  "checkpoint": "checkpoints_official/checkpoints/cifar10_all2one_morph.pth.tar",
   "dataset": "cifar10",
   "model": "preact18",
   "gpu": {

@@ -66,6 +66,8 @@ Track A (Reproduction) of **WaNet — Imperceptible Warping-based Backdoor Attac
 
 ```
 ECE509_WaNet/
+  README.md            setup, reproduction, and artifact notes
+  requirements.txt     pinned Python 3.11 environment
   proposal/            one-page proposal (Markdown + PDF)
   src/wanet_repro/     our independent re-implementation
     warp.py            warping-field generation and grid_sample
@@ -85,7 +87,7 @@ ECE509_WaNet/
     report.tex         IEEEtran final report
     references.bib     bibliography
   slides/
-    WaNet_Seminar.pptx  final 12-minute deck (paper-seminar template)
+    WaNet_Seminar.pptx  final seminar deck (paper-seminar template)
     WaNet_Seminar.pdf   PDF export for backup
     make_seminar_ppt.py build script for the PPTX
     figures/            generated slide figures
@@ -100,21 +102,33 @@ ECE509_WaNet/
   checkpoints_official/  released paper checkpoints (downloaded data)
 ```
 
+## Setup
+
+Python 3.11 with CUDA 12.1. From the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+If you use an existing environment, set `$env:PYTHON` to its interpreter
+before running the scripts.
+
 ## Quick start
 
 ```powershell
-$env:PYTHONPATH = "C:\workplace\ECE509_WaNet\src"
-$python = "C:\workplace\_gpu_env\Scripts\python.exe"
+$env:PYTHONPATH = Join-Path (Get-Location) "src"
+$python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
 
 # Evaluate a released checkpoint with our code
 & $python -m wanet_repro.eval `
-  --checkpoint C:\workplace\ECE509_WaNet\checkpoints_official\checkpoints\cifar10_all2one_morph.pth.tar `
-  --dataset cifar10 --data_root C:\workplace\ECE509_WaNet\data --device cuda
+  --checkpoint .\checkpoints_official\checkpoints\cifar10_all2one_morph.pth.tar `
+  --dataset cifar10 --data_root .\data --device cuda
 
 # Train a reduced-epoch reproduction run
 & $python -m wanet_repro.train --dataset cifar10 --epochs 200 `
-  --data_root C:\workplace\ECE509_WaNet\data --out_dir C:\workplace\ECE509_WaNet\results `
-  --device cuda --num_workers 0
+  --data_root .\data --out_dir .\results --device cuda --num_workers 0
 ```
 
 The same commands are wrapped in `scripts/train_mnist.ps1`,
@@ -160,7 +174,9 @@ kernel, or run `python demo/demo.py` to regenerate `demo_grid.png`,
   reproduction; the attack artifact is `src/wanet_repro`, written
   independently from the paper description.
 - The released checkpoints are downloaded data from the paper's Google Drive
-  link and are not redistributed in this repository.
+  link (via https://github.com/VinAIResearch/Warping-based_Backdoor_Attack-release)
+  and are not redistributed. Place them under
+  `checkpoints_official/checkpoints/` as `<dataset>_all2one_morph.pth.tar`.
 - The official code pins `torch==1.5.0`, which cannot run on the RTX 4070
   (Ada, compute capability 8.9). Our implementation targets
   `torch 2.2.2+cu121`; see `docs/assumptions.md` for every compatibility

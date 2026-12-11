@@ -3,7 +3,7 @@
   "attack_acc": 99.86,
   "noise_acc": 98.51,
   "num_samples": 10000,
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\checkpoints_official\\checkpoints\\mnist_all2one_morph.pth.tar",
+  "checkpoint": "checkpoints_official/checkpoints/mnist_all2one_morph.pth.tar",
   "dataset": "mnist",
   "model": "mnist",
   "gpu": {

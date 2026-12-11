@@ -11,7 +11,7 @@
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $env:PYTHONPATH = Join-Path $root 'src'
-$py = 'C:\workplace\_gpu_env\Scripts\python.exe'
+$py = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
 $data = Join-Path $root 'data'
 $results = Join-Path $root 'results'
 $figures = Join-Path $root 'figures'

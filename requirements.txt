@@ -1,0 +1,12 @@
+# Python 3.11 environment for ECE509_WaNet.
+# CUDA 12.1 wheels are used by the reported experiments.
+--extra-index-url https://download.pytorch.org/whl/cu121
+
+torch==2.2.2
+torchvision==0.17.2
+kornia==0.7.2
+numpy==1.26.4
+matplotlib==3.8.4
+python-pptx==1.0.2
+PyMuPDF==2.1
+tqdm==4.70.1

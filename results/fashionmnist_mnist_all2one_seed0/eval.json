@@ -3,7 +3,7 @@
   "attack_acc": 77.32,
   "noise_acc": 90.39,
   "num_samples": 10000,
-  "checkpoint": "C:\\workplace\\ECE509_WaNet\\results\\fashionmnist_mnist_all2one_seed0\\checkpoint.pth.tar",
+  "checkpoint": "results/fashionmnist_mnist_all2one_seed0/checkpoint.pth.tar",
   "dataset": "fashionmnist",
   "model": "mnist",
   "gpu": {

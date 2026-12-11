@@ -13,7 +13,7 @@
 
 ## Software
 
-- Python 3.11.9 (`C:\workplace\_gpu_env`)
+- Python 3.11.9 (project virtual environment; see `requirements.txt`)
 - torch 2.2.2+cu121, torchvision 0.17.2+cu121, kornia 0.7.2, numpy 1.26.4
 - CUDA available: yes; device recognized as RTX 4070 Laptop GPU.
 

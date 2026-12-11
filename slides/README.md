@@ -2,7 +2,7 @@
 
 ## Final deck
 
-`WaNet_Seminar.pptx` is the final 12-minute deck in the paper-seminar
+`WaNet_Seminar.pptx` is the final seminar deck in the paper-seminar
 template used by the reference deck: 16:9, Calibri, a small gray section label,
 a 27 pt navy title, 19 pt body bullets with bold lead-ins, and a bottom-right
 page number. It has 15 main slides plus 5 backup slides.
@@ -12,7 +12,7 @@ page number. It has 15 main slides plus 5 backup slides.
 Rebuild the PPTX with:
 
 ```powershell
-C:\workplace\Python\python.exe make_seminar_ppt.py
+python make_seminar_ppt.py
 ```
 
 The script writes `WaNet_Seminar.pptx` in this directory; open it in PowerPoint
@@ -33,5 +33,5 @@ The warping-field diagram (`figures/warp_field_diagram.png`) is generated
 separately with the GPU environment, which has torch and torchvision:
 
 ```powershell
-C:\workplace\_gpu_env\Scripts\python.exe make_warp_diagram.py
+python make_warp_diagram.py
 ```

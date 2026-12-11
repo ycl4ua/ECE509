@@ -37,3 +37,6 @@ third_party/wanet_official/defenses/**/_nc_results*/
 third_party/wanet_official/defenses/**/_strip_results/
 third_party/wanet_official/defenses/**/_*.log
 third_party/wanet_official/defenses/fine_pruning/*_results.txt
+
+# Local virtual environment
+.venv/
