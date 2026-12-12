@@ -1,0 +1,510 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{multirow}
+
+\title{Reproducing WaNet: An Imperceptible Warping-based Backdoor Attack}
+
+\author{
+\IEEEauthorblockN{Yicheng Leng and Zhuo Wang}
+\IEEEauthorblockA{ECE 509 Course Project, Track A (Reproduction)}
+}
+
+\begin{document}
+\hypersetup{
+  pdftitle={Reproducing WaNet: An Imperceptible Warping-based Backdoor Attack},
+  pdfauthor={Yicheng Leng, Zhuo Wang},
+  pdfsubject={ECE 509 Course Project, Track A}
+}
+\maketitle
+
+\begin{abstract}
+Backdoor attacks let a malicious model provider ship a classifier that behaves
+normally on clean inputs but misclassifies inputs carrying a secret trigger.
+WaNet (ICLR 2021) uses a subtle elastic image warp and a ``noise mode'' that
+teaches the model to ignore random warps, making the backdoor hard to spot by
+humans and by defenses. We independently re-implement WaNet's warping field,
+poisoning pipeline, and noise mode, and evaluate the released checkpoints on
+MNIST, CIFAR-10, GTSRB, and CelebA; clean and attack accuracy match the paper
+within 0.3 percentage points on all four datasets. We reproduce Neural Cleanse,
+STRIP, and Fine-Pruning with the official implementations; all three behave
+as reported, including Neural Cleanse passing on both MNIST and CIFAR-10
+(Anomaly Index 1.00 and 1.13). A data-only attacker still
+reaches 96--97\% ASR on PreActResNet18 and ResNet18 but degrades to 62\% on
+MobileNetV2, and ASR stays above 96\% down to $\rho_a=0.02$ and $s=0.35$.
+JPEG-50 preprocessing drops ASR from 99.5\% to 15\%, exposing the digital
+trigger's fragility. On a realistic display/capture pipeline, GTSRB ASR falls
+from 98.9\% to 29.2\% while clean accuracy stays at 99.0\%, but clean
+fine-tuning and INT8/TorchScript deployment leave ASR at 83\% and 99\%,
+respectively. We document every discrepancy between the paper and the
+official implementation.
+\end{abstract}
+
+\section{Introduction}
+Deep models are increasingly trained and distributed by third parties. A
+malicious trainer can return a backdoored model that passes clean validation
+but misbehaves on inputs carrying a secret trigger~\cite{gu2017badnets}. WaNet
+\cite{nguyen2021wanet} introduces a warping-based trigger and a noise-mode
+training scheme, and reports that the resulting backdoor is imperceptible to
+humans and bypasses Neural Cleanse, Fine-Pruning, and STRIP.
+
+This project is a Track A reproduction. Our contributions are:
+\begin{itemize}
+  \item An independent, from-scratch re-implementation of WaNet's warping
+        field, poisoning pipeline, noise mode, training, and evaluation.
+  \item A side-by-side reproduction of the released checkpoints on MNIST,
+        CIFAR-10, GTSRB, and CelebA, with three seeds for our own training runs.
+  \item A reproduction of three defenses (Neural Cleanse, STRIP, Fine-Pruning)
+        on MNIST and CIFAR-10 using the official implementations with their
+        default settings.
+  \item Two threat-model variations: a data-only attacker with unknown victim
+        architectures (V1) and tighter poisoning/warping budgets (V2).
+  \item A deployment-oriented study: realistic input pipelines, victim
+        fine-tuning, and INT8/TorchScript export.
+  \item An artifact with a pinned environment and a one-command reproduction.
+\end{itemize}
+
+\section{Background and Threat Model}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/threat_model.png}
+\caption{Threat model. The attacker controls the training supply chain and
+delivers backdoored weights across a trust boundary; the victim validates
+only clean inputs and deploys the model. The digital trigger is applied at
+inference.}
+\label{fig:threat}
+\end{figure*}
+
+\subsection{WaNet}
+Let $f$ be a classifier and $B$ a trigger-injection function. A backdoor
+satisfies $f(x)=y$ for clean inputs and $f(B(x))=c(y)$ for triggered inputs.
+WaNet builds $B$ from a fixed warping field $M$ generated from a $k\times k$
+grid of random control points $P$:
+\begin{equation}
+  P = \psi(\mathrm{rand}_{[-1,1]}(k,k,2))\times s,\qquad
+  M = \phi(\uparrow P),
+\end{equation}
+where $\psi$ normalizes by the mean absolute value, $\uparrow$ is bicubic
+upsampling, and $\phi$ clips sampling points to the image boundary. The warped
+image is $B(x)=\mathcal{W}(x,M)$, implemented with \texttt{grid\_sample}.
+Training uses three modes: clean $(x,y)$ with probability $1-\rho_a-\rho_n$,
+backdoor $(B(x),c(y))$ with probability $\rho_a$, and noise
+$(\mathcal{W}(x,M+\epsilon),y)$ with probability $\rho_n$. The noise mode is
+the key to evading Neural Cleanse: without it, the model learns pixel-level
+artifacts instead of the warping.
+
+\subsection{Paper threat model}
+Fig.~\ref{fig:threat} summarizes the threat model. The attacker controls the
+training supply chain and delivers the trained weights to the victim; the
+victim validates the model on clean inputs and deploys it. Assets: model
+integrity, clean utility, and the privacy of the victim's validation set. The
+victim's security goal is $f(x)=y$ on clean inputs and no attacker-chosen
+behavior on triggered inputs; the attacker's measurable goal is high ASR while
+clean accuracy stays near a benign baseline.
+
+The attacker chooses $M$, poisons a fraction $\rho_a$ of the data, adds
+noise-mode samples, and needs clean validation accuracy to stay near a benign
+baseline. Capabilities: control of training data and process, choice of $M$
+and target $\hat y$, and delivery of the weights; the data-only variant V1
+relaxes the training-control assumption. Knowledge: white-box during training,
+but no access to the victim's private validation set. Constraints:
+imperceptible trigger, poisoning/noise budgets, and clean-accuracy
+preservation. The trust boundary separates the attacker-controlled training
+pipeline from the victim's private validation and deployment. Trust
+assumptions: the victim trusts the supplied weights and can only check clean
+validation accuracy; the defense is unknown to the attacker in the main
+setting. The trigger is applied digitally at inference. This models a malicious model provider or a
+compromised third-party training service; the released-checkpoint evaluation
+mirrors a victim who downloads a pretrained model. Out of scope: adaptive
+defenses, camera-only physical settings, and inference-time model
+modification.
+
+\subsection{Critique}
+The ``total training control'' assumption is stronger than data poisoning: a
+data supplier may only be able to inject samples, not choose the optimizer,
+architecture, or noise schedule. Our V1 variation tests this weaker attacker.
+The trigger is a digital warp, so the physical threat is limited to settings
+where the attacker controls the image pipeline; the paper's screen-recapture
+demo is a first step but not a camera-only scenario. The human study (40
+participants, 25 GTSRB images) supports imperceptibility but has no confidence
+intervals and shows detectable minority cases. The defenses evaluated are
+non-adaptive and assume patch triggers; an adaptive defender could look for
+resampling artifacts or use input purification. The all-to-all attack is
+noticeably weaker than all-to-one (CIFAR-10 93.36 vs.\ 99.55 attack accuracy).
+Finally, the paper's training length is underspecified (``until
+convergence''), and the official code defaults to 1000 epochs.
+
+\section{Reproduction Methodology}
+\subsection{Independent implementation}
+We re-implemented the warping field, identity grid, poisoning pipeline, noise
+mode, training loop, and evaluation in PyTorch 2.2.2 without importing the
+official attack code. The implementation is in \texttt{src/wanet\_repro}. The
+released checkpoints are loaded with our evaluation code; this validates the
+architecture and warping implementation.
+
+\subsection{Pixel-wise cross-check}
+Using the released CIFAR-10 grids, we compared our warping, poisoning split,
+and noise-mode images against the reference formulas from the official
+evaluation and training code. Triggered images, the poisoning split, and
+seed-matched noise-mode images match exactly (maximum absolute difference
+0.0; 0/256 label mismatches); the identity grid differs only by float32
+rounding ($3\times10^{-8}$). The re-implementation is therefore pixel-identical
+to the official code path, not merely numerically close.
+
+\subsection{Datasets and models}
+MNIST uses the paper's \texttt{NetC\_MNIST}; CIFAR-10 and GTSRB use
+\texttt{PreActResNet18}; CelebA uses the paper's $64\times64$ \texttt{ResNet18}.
+GTSRB is loaded through \texttt{torchvision} and resized to $32\times32$. We
+use the paper's default hyperparameters: $k=4$, $s=0.5$, $\rho_a=0.1$,
+$\rho_n=0.2$, target label 0, SGD with learning rate 0.01 decayed by 0.1 every
+100 epochs. Augmentation (random crop, rotation, and horizontal flip on
+CIFAR-10) follows the official code and is applied after trigger injection.
+
+\subsection{Metrics}
+Clean accuracy (CA), attack success rate (ASR) on triggered test inputs, and
+noise-mode accuracy. For defenses we report the Neural Cleanse Anomaly Index
+(threshold 2), STRIP entropy distributions, and Fine-Pruning clean/attack
+curves. Main training results are reported as mean $\pm$ std over three seeds;
+the variation runs are single-seed and marked as such.
+
+\subsection{Compute}
+Experiments run on one NVIDIA RTX 4070 Laptop GPU (8 GB), an i9-13900H CPU,
+and 31.6 GB RAM. Measured: MNIST $\approx$24 s/epoch, CIFAR-10 $\approx$44
+s/epoch. A 200-epoch CIFAR-10 run takes about 2.4 hours; three seeds about
+7.3 hours. The released checkpoints are used for exact paper numbers; our own
+reduced-epoch runs quantify the gap. Actual compute was roughly 50 GPU-hours on
+this laptop, including the official defense sweeps (about 3 hours).
+
+\subsection{Documented discrepancies}
+\begin{itemize}
+  \item The paper says the noise mode uses Gaussian noise; the official code
+        uses uniform noise. We default to uniform and support both.
+  \item The paper says ``trained until convergence''; the official code
+        defaults to 1000 epochs. We use 200-epoch runs for our own training and
+        report the gap.
+  \item The paper describes replacing a fraction $\rho_a$ of the training set;
+        the official code poisons the first $\rho_a$ of each batch on the fly.
+        Our online mode matches the official code; our precomputed mode matches
+        the static-dataset interpretation.
+  \item GTSRB numbers differ between the paper (98.97/98.78) and the README
+        (98.87/99.33). Our evaluation is 98.99/98.96.
+\end{itemize}
+
+\section{Results}
+\subsection{Main reproduction}
+Table~\ref{tab:main} compares the released checkpoints evaluated with our code
+against the paper.
+
+\begin{table}[t]
+\centering
+\caption{Released checkpoints evaluated with our code (\%).}
+\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Dataset & Clean & Attack & Noise & Paper (C/A/N) \\
+\midrule
+MNIST & 99.52 & 99.86 & 98.4--98.5 & 99.52/99.86/98.20 \\
+CIFAR-10 & 94.14 & 99.55 & 92.1--92.3 & 94.15/99.55/93.55 \\
+GTSRB & 98.99 & 98.96 & 99.03 & 98.97/98.78/98.01 \\
+CelebA & 79.01 & 99.04 & 77.60 & 78.99/99.33/76.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Clean and attack accuracy match within 0.3 pp on all four datasets; noise
+accuracy varies because the noise-mode warp is random. Our own 100-epoch MNIST
+runs over three seeds reach 99.24$\pm$0.03/99.04$\pm$0.23/98.76$\pm$0.17. The
+per-epoch ASR oscillates between near zero and 100\%
+(Fig.~\ref{fig:mnist-curve}) while clean and noise accuracy stay stable; the
+best-checkpoint criterion captures a high-ASR model. This instability is
+consistent with the reduced training budget and motivates the 1000-epoch
+official checkpoints. Our own 200-epoch CIFAR-10 runs over three seeds reach
+94.37$\pm$0.16/99.63$\pm$0.19/92.18$\pm$0.08, matching the paper's clean and
+attack accuracy within 0.3 pp; the noise accuracy is 1.4 pp lower, within the
+run-to-run variation of the random noise mode (Fig.~\ref{fig:cifar-curve}).
+Our 200-epoch GTSRB runs over three seeds reach
+98.80$\pm$0.28/99.75$\pm$0.01/98.47$\pm$0.23, consistent with the paper
+(98.97/98.78/98.01). The released CelebA checkpoint gives
+79.01/99.04/77.60 (paper 78.99/99.33/76.74), evaluated on the FLWRLabs parquet
+mirror of the official 19,962-image test split because the torchvision Google
+Drive download is rate-limited.
+
+\subsection{All-to-all}
+The all-to-all target is $c(y)=y+1$. CIFAR-10 gives 94.39/93.40/92.12 (paper
+94.43/93.36/91.47), GTSRB gives 98.73/98.05/98.73 (paper
+99.39/98.31/98.96), and MNIST gives 99.30/98.73/98.31 (paper
+99.44/95.90/94.34). CIFAR-10 and GTSRB are within 0.7 pp of the paper;
+MNIST's ASR is 2.8 pp higher, likely because of the reduced 100-epoch budget
+and the random noise mode. CelebA all-to-all has no released checkpoint and
+was not trained.
+
+\begin{table*}[t]
+\centering
+\caption{Claims and reproduction status. R = reproduced, P = partial, N = not
+reproduced.}
+\label{tab:claims}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}clp{4.4cm}p{7.0cm}@{}}
+\toprule
+\# & Claim & Paper & Ours / status \\
+\midrule
+C1 & MNIST all-to-one & 99.52/99.86/98.20 & 99.52/99.86/98.4--98.5 (R) \\
+C2 & CIFAR-10 all-to-one & 94.15/99.55/93.55 & 94.14/99.55/92.1--92.3 (R) \\
+C3 & GTSRB all-to-one & 98.97/98.78/98.01 & 98.99/98.96/99.03 (R) \\
+C4 & CelebA all-to-one & 78.99/99.33/76.74 & 79.01/99.04/77.60 (R) \\
+C5 & All-to-all & 95.90/93.36/98.31/78.58 & CIFAR 93.40, MNIST 98.73, GTSRB 98.05 (P) \\
+C6 & Noise mode needed for NC evasion & without noise, NC detects & no-noise 4.43 vs official 1.13 (R) \\
+C7 & Passes Neural Cleanse & AI $<2$ & MNIST 1.00; CIFAR-10 1.13 (R) \\
+C8 & Passes Fine-Pruning & no clean/attack gap & MNIST 9.89/99.98 at 63/64; CIFAR 56.59/99.89 at 504/512 (R) \\
+C9 & Passes STRIP & entropy overlap & MNIST 2.67/2.70; CIFAR 2.33/2.31 (R) \\
+C10 & Human study & 28.0\% vs $\le$7.7\% & not reproduced (N) \\
+C11 & Physical attack & 98\%/96\% & not reproduced (N) \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/trigger_cifar10.png}
+\caption{Clean, warped, and magnified residual images for CIFAR-10 using the
+released checkpoint. The trigger is a global elastic deformation, not a local
+patch.}
+\label{fig:trigger}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/mnist_training_curve.png}
+\caption{Our 100-epoch MNIST run (seed 0). Clean and noise accuracy are stable,
+but ASR oscillates; best-checkpoint selection is important.}
+\label{fig:mnist-curve}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/cifar10_training_curve.png}
+\caption{Our 200-epoch CIFAR-10 run (seed 0): clean and attack accuracy
+converge to the paper's values.}
+\label{fig:cifar-curve}
+\end{figure}
+
+\subsection{Defense reproduction}
+All defense experiments use the official implementations with their default
+settings: Neural Cleanse over the full test set (batch 64, 20 epochs per
+label, early stopping), STRIP with 100 clean images and 100 test inputs over
+10 rounds, and Fine-Pruning with a full sweep of the last convolutional layer
+(no fine-tuning).
+
+\textbf{Neural Cleanse~\cite{wang2019neuralcleanse}.} The official code gives
+Anomaly Index 1.00 on MNIST and 1.13 on CIFAR-10, both below the threshold
+$\tau=2$, consistent with the paper's claim that WaNet passes. The paper does
+not report exact values or a scan budget; one scan per dataset is reported
+(the official code defaults to ten repetitions).
+
+\textbf{STRIP~\cite{gao2019strip}.} On MNIST, clean entropy is
+$2.673\pm0.210$ and backdoor entropy is $2.695\pm0.127$; on CIFAR-10,
+$2.331\pm0.272$ vs.\ $2.306\pm0.253$. The distributions overlap, consistent
+with the paper's claim that STRIP fails against WaNet.
+
+\textbf{Fine-Pruning~\cite{liu2018finepruning}.} On MNIST, the full 64-filter
+sweep gives clean/ASR 35.42/100.00 at 56 pruned filters and 9.89/99.98 at
+63/64; clean accuracy collapses before ASR. On CIFAR-10, 504/512 gives clean
+56.59/ASR 99.89 and 511/512 gives 18.02/88.53, the same trend. Pruning cannot
+remove the backdoor without destroying utility.
+Fig.~\ref{fig:defenses} summarizes the CIFAR-10 defense results.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.49\columnwidth]{../figures/fine_pruning_cifar10.png}
+\includegraphics[width=0.49\columnwidth]{../figures/strip_cifar10.png}
+\caption{Left: Fine-Pruning on CIFAR-10; clean accuracy collapses before the
+attack accuracy does. Right: STRIP entropy distributions overlap.}
+\label{fig:defenses}
+\end{figure}
+
+\subsection{Noise-mode ablation}
+Removing the noise mode ($\rho_n=0$) leaves clean and attack accuracy nearly
+unchanged (94.53/99.73 vs.\ 94.23/99.53) but drops noise-mode accuracy from
+92.22 to 75.24. This confirms the paper's mechanism: the noise mode teaches
+the model to ignore random warps instead of memorizing pixel-level artifacts.
+Neural Cleanse agrees: the no-noise model has Anomaly Index 4.43 (detected),
+versus 1.13 for the official model (passes).
+
+\subsection{Test-time preprocessing}
+We apply random crops, $0.75\times$ resampling, and JPEG-50 after the trigger.
+On the official CIFAR-10 checkpoint, cropping is mild (ASR 99.48$\to$98.31),
+but resampling drops ASR to 72.52 and JPEG-50 to 14.98; our reduced-epoch
+model drops to 31.50 and 11.76, respectively. A victim pipeline that resamples
+or recompresses the input can therefore substantially weaken the attack
+(JPEG-50 removes it almost entirely) without a backdoor-specific defense,
+supporting the critique of the digital-only trigger.
+
+\subsection{Variations}
+All variation runs are single-seed.
+
+\textbf{V1 (data-only attacker).} We pre-generate a fixed poisoned dataset
+($\rho_a=0.1$, $\rho_n=0.2$) and train four victim architectures with standard
+augmentation. ASR is 97.01\% on PreActResNet18, 96.16\% on ResNet18, 90.02\%
+on VGG16, and 62.39\% on MobileNetV2; clean accuracy is
+93.96/93.78/92.29/85.21. The backdoor transfers to the two residual networks,
+degrades on VGG16, and fails on MobileNetV2. The MobileNetV2 clean accuracy is
+also lower, so this is a failure case under hyperparameters tuned for
+PreActResNet18 rather than a clean architecture comparison.
+
+\textbf{V2 (tighter budgets).} On CIFAR-10 with PreActResNet18, ASR is 98.56\%
+at $\rho_a=0.05$, 96.23\% at 0.02, and 84.57\% at 0.01; it is 97.53\% at
+$s=0.35$ and 85.45\% at $s=0.25$. Clean accuracy stays above 92.7\% in all
+settings. The breaking point is around $\rho_a=0.01$ and $s=0.25$.
+
+\textbf{New dataset and clean baseline.} Fashion-MNIST gives
+91.80/77.32/90.44 at 100 epochs, so the attack transfers but is weaker than on
+the paper's datasets. A clean CIFAR-10 baseline reaches 94.56\% clean, versus
+94.37\% for the backdoored three-seed mean, so the backdoor does not trade
+clean utility for attack success.
+
+\subsection{Real-world transfer}
+The paper evaluates on benchmark test sets; a deployment also has to survive
+the input pipeline, victim fine-tuning, and the model-serving stack. We probe
+each step with the official checkpoints (CIFAR-10 and GTSRB); all runs use
+5,000 test images.
+
+\paragraph{Realistic input pipeline}
+We simulate a display/capture pipeline: resize $32\to128$, JPEG-75, Gaussian
+blur ($\sigma=0.5$), a mild brightness/contrast shift, and resize back to
+$32\times32$. Table~\ref{tab:pipeline} summarizes the result. On GTSRB, clean
+accuracy stays at 99.00\% while ASR falls from 98.94\% to 29.18\%; on
+CIFAR-10, clean accuracy is 93.16\% and ASR falls to 60.94\%. JPEG alone is
+even stronger (GTSRB 6.68\%, CIFAR-10 21.22\%). Blur
+is not a defense: it preserves clean accuracy but leaves ASR at 99.98\%
+(GTSRB) and 100.00\% (CIFAR-10), so it can even reinforce the trigger.
+Aggressive downsampling (32$\to$24$\to$32) hurts clean accuracy more than the
+attack. This is the clearest practical result: ordinary JPEG/resize
+preprocessing can remove most of the backdoor, while blur cannot.
+
+\begin{table}[t]
+\centering
+\caption{Realistic input pipeline (official checkpoints, 5,000 test images).
+Entries are clean accuracy / ASR (\%); the screenshot pipeline is a
+display/capture proxy.}
+\label{tab:pipeline}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Dataset & Clean & Screenshot & JPEG-75 & Blur \\
+\midrule
+CIFAR-10 & 93.92 / 99.48 & 93.16 / 60.94 & 21.22 & 100.00 \\
+GTSRB & 98.92 / 98.94 & 99.00 / 29.18 & 6.68 & 99.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Victim fine-tuning}
+A model-zoo victim often fine-tunes the downloaded model on a clean subset
+before deployment. We fine-tune both backdoored CIFAR-10 models for 10 epochs
+on 20\% of the clean training set (SGD, lr $10^{-3}$, standard augmentation).
+Clean accuracy is unchanged (94.19\% official, 94.16\% ours), but ASR remains
+83.08\% and 84.25\%, respectively (Table~\ref{tab:finetune}). Clean
+fine-tuning alone is therefore not a reliable removal procedure.
+
+\begin{table}[t]
+\centering
+\caption{Victim fine-tuning on 20\% clean CIFAR-10 for 10 epochs.}
+\label{tab:finetune}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Model & Initial CA / ASR & Final CA / ASR \\
+\midrule
+Official & 94.14 / 99.55 & 94.19 / 83.08 \\
+Ours & 94.23 / 99.53 & 94.16 / 84.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Deployment transformations}
+Dynamic INT8 quantization and TorchScript export are routine before serving a
+model. Table~\ref{tab:deploy} compares the three variants. Both preserve the
+attack: on CIFAR-10, ASR stays at 99.48\%; on GTSRB, at 98.90--98.94\%, with
+clean accuracy unchanged. Deployment optimization does not remove the
+backdoor, so supply-chain controls must act before the model is served.
+
+\begin{table}[t]
+\centering
+\caption{Deployment transformations (official checkpoints, 5,000 test images).}
+\label{tab:deploy}
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Variant & CIFAR-10 CA / ASR & GTSRB CA / ASR \\
+\midrule
+FP32 & 93.92 / 99.48 & 98.92 / 98.94 \\
+Dynamic INT8 & 93.94 / 99.48 & 98.92 / 98.90 \\
+TorchScript & 93.94 / 99.48 & 98.92 / 98.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Practical implications}
+For a defender, a cheap JPEG/resize sanitizer is worth deploying, but it is
+not sufficient on its own: blur, fine-tuning, and quantization all leave the
+backdoor intact. Provenance controls---signed models, reproducible builds,
+and model scanning---are therefore complementary, not optional. For an
+attacker, the results show that a poisoned model can survive a normal
+model-zoo workflow (fine-tuning and INT8 export), but its trigger is fragile
+to ordinary image sanitization; the practical attack surface depends heavily
+on the victim's input and deployment pipeline.
+
+\section{Discussion}
+\subsection{Limitations}
+Our own training runs use 200 epochs rather than 1000; the released
+checkpoints provide the exact paper numbers. We evaluated the released CelebA
+checkpoint but did not retrain on CelebA, and we did not reproduce the human
+study or the physical screen-recapture attack. The realistic pipeline is a
+simulated display/capture proxy, not a physical camera capture. The V1/V2
+variations are single-seed, so they show qualitative trends rather than tight
+confidence intervals. The defenses use the official implementations; small Windows compatibility
+patches are documented. The test-time preprocessing study shows a practical
+mitigation but is not a trained defense.
+
+\section{Conclusion}
+We independently reproduced WaNet's main results and defenses. Clean and
+attack accuracy match the paper on four datasets; STRIP and Fine-Pruning
+behave as reported, and Neural Cleanse passes on both official MNIST and
+CIFAR-10 checkpoints (Anomaly Index 1.00 and 1.13). A data-only attacker remains effective on common residual
+architectures but fails on MobileNetV2, and ASR degrades at the tightest
+poisoning and warping budgets. A realistic display/capture pipeline reduces
+GTSRB ASR from 98.9\% to 29.2\% with no clean-accuracy loss, while clean
+fine-tuning and INT8/TorchScript deployment leave ASR at 83\% and 99\%.
+Input sanitization helps; provenance and supply-chain controls remain
+necessary. The artifact, including the re-implementation and figure generation
+scripts, is available in the project repository.
+
+\section*{Artifact Appendix}
+The artifact is available at \url{https://github.com/ycl4ua/ECE509}. It
+contains the independent re-implementation (\texttt{src/wanet\_repro}),
+training and evaluation entry points, the official defense code under
+\texttt{third\_party/wanet\_official/defenses} (with documented Windows
+patches), figure scripts, and result JSONs. Datasets and released checkpoints
+are downloaded rather than redistributed. The environment is pinned to Python
+3.11.9, PyTorch 2.2.2+cu121, torchvision 0.17.2, and kornia 0.7.2, and is
+listed in \texttt{requirements.txt}. The official defense code carries three
+small Windows compatibility patches (Neural Cleanse log path, STRIP clean/attack
+selector, zero DataLoader workers); they are visible in the committed source.
+
+The main reproduction is \texttt{scripts/reproduce.ps1}; the reported defense
+numbers are regenerated with \texttt{scripts/run\_official\_defenses.ps1} and
+\texttt{scripts/make\_official\_defense\_figures.py}; the threat-model figure
+is generated by \texttt{scripts/make\_threat\_model.py}. Defense outputs are
+summarized in \texttt{results/defense\_official\_summary.json}. The underlying
+numbers and figures for the main tables come from \texttt{results/*\_eval.json}
+and \texttt{results/*/results.json}. Details are in \texttt{README.md} and the
+committed source comments.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

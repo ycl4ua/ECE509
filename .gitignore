@@ -1,0 +1,39 @@
+# Downloaded datasets and released checkpoints (not redistributed)
+data/
+checkpoints_official/
+checkpoints.zip
+
+# Trained checkpoints and run logs
+results/**/checkpoint.pth.tar
+results/**/*.log
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.blg
+report/*.bbl
+report/*.synctex.gz
+report/*.fdb_latexmk
+
+# Official defense run outputs (recreated by scripts/run_official_defenses.ps1)
+_defense_ckpt/
+_defense_ckpt_nononoise/
+third_party/wanet_official/defenses/**/_nc_results*/
+third_party/wanet_official/defenses/**/_strip_results/
+third_party/wanet_official/defenses/**/_*.log
+third_party/wanet_official/defenses/fine_pruning/*_results.txt
+
+# Local virtual environment
+.venv/
